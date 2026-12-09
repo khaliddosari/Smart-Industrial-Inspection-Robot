@@ -1,0 +1,10 @@
+# Files the site build does not read. `vercel deploy` (CLI) would otherwise upload them; Git deployments clone the whole repository anyway.
+# The build needs: src/, tools/build-web.js, web/src, web/vendor, flows/, vercel.json, package.json.
+node_modules
+node-red
+docs
+test
+*.docx
+web/public
+web/.vercel
+.vercel
