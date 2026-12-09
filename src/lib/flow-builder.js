@@ -58,7 +58,7 @@ class Flow {
     from.wires[port].push(to.id);
   }
 
-  // ---- node factories -----------------------------------------------------------------------------------------
+  // node factories
   tab(key, label, info) {
     return this.add({ id: makeId(`tab:${key}`), type: 'tab', label, disabled: false, info: info || '', env: [] });
   }

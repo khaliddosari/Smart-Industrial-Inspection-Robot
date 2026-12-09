@@ -1,14 +1,12 @@
-// APPLY MANUAL OVERRIDES  (live-demo tool: "the instructor may provide specific values")
-// Input payload uses the same shapes as the sensor examples in the spec, one or several keys at once:
+// Apply manual overrides
+// Sets sensor values for the demo. The payload has the same shapes as the examples in the spec, one or several keys at once:
 //     { "temperature": 58 }   { "gas": 75 }   { "obstacle": true }   { "battery": 18 }
-//     { "temperature": null } releases that sensor back to AUTO      { "auto": true } releases every sensor
-//     { "hazards": true }     switches the random hazard events on/off     { "reset": true } puts the robot back at Station A
+//     { "temperature": null } releases one sensor to automatic values      { "auto": true } releases all of them
+//     { "hazards": true } switches random hazard events on or off          { "reset": true } puts the robot back at Station A
 //
-// temperature, gas, obstacle -> PINNED: held at exactly this value until released or changed (so a CRITICAL gas value stays
-//                               CRITICAL and RESET is refused until the value is brought back down).
-// battery                    -> a one-off SET: the battery then keeps charging/draining naturally from that level.
-// The change is applied to the live sensor values at once, and the event goes through the whole robot chain, so the robot
-// reacts and the dashboard updates immediately instead of at the next one-second tick.
+// Temperature, gas and obstacle are held at the value until released, so a critical gas value stays critical and RESET is
+// refused until it is lowered. Battery is set once and then charges or drains as usual. The change is applied at once and
+// the event goes through the whole robot chain.
 /* @include common */
 /* @include robot-init */
 const cfg = global.get('cfg');

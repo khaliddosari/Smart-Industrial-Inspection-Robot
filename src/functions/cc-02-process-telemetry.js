@@ -1,6 +1,6 @@
-// PROCESS TELEMETRY  (MQTT IN  .../telemetry)
-// Validates the incoming reading, merges it into the control center's picture of the robot and keeps a short history for the
-// dashboard. Partial payloads such as {"gas": 75} or {"obstacle": true} are valid: only the fields present are updated.
+// Process telemetry (MQTT in .../telemetry)
+// Validates the incoming reading and merges it into the control center's picture of the robot.
+// Partial payloads such as {"gas": 75} or {"obstacle": true} are valid: only the fields present are updated.
 //   output 1 -> Alert Logic        output 2 -> Compose Dashboard View
 /* @include common */
 const cfg = global.get('cfg');
@@ -54,28 +54,6 @@ if (tel.gas !== undefined) { cc.levels.gas = levelGas(cfg, tel.gas); }
 if (tel.battery !== undefined) { cc.levels.battery = levelBattery(cfg, tel.battery); }
 if (tel.obstacle !== undefined) { cc.levels.obstacle = levelObstacle(tel.obstacle); }
 
-// history for the sparklines and the telemetry log (about one point per second)
-if (now - cc.histTs >= 900) {
-    cc.histTs = now;
-    ['temperature', 'gas', 'battery'].forEach(function (k) {
-        if (tel[k] !== undefined) {
-            cc.hist[k].push(tel[k]);
-            if (cc.hist[k].length > cfg.link.historyPoints) { cc.hist[k].shift(); }
-        }
-    });
-    cc.telLog.unshift({
-        ts: tel.ts || new Date(now).toISOString(),
-        location: tel.location || '-',
-        state: tel.state || '-',
-        temperature: tel.temperature,
-        gas: tel.gas,
-        battery: tel.battery,
-        obstacle: tel.obstacle,
-        levels: { temperature: cc.levels.temperature, gas: cc.levels.gas, battery: cc.levels.battery, obstacle: cc.levels.obstacle }
-    });
-    if (cc.telLog.length > cfg.link.telemetryLogRows) { cc.telLog.length = cfg.link.telemetryLogRows; }
-}
-
 flow.set('cc', cc);
-node.status({ fill: 'green', shape: 'dot', text: (tel.location || '?') + ' · T ' + tel.temperature + ' · gas ' + tel.gas + ' · ' + tel.battery + '%' });
+node.status({ fill: 'green', shape: 'dot', text: (tel.location || '?') + ', T ' + tel.temperature + ', gas ' + tel.gas + ', ' + tel.battery + '%' });
 return [{ event: 'telemetry', payload: tel }, { event: 'telemetry' }];

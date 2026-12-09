@@ -1,11 +1,8 @@
-// GENERATE SENSOR READINGS  (temperature, gas, obstacle)
-// Runs on every simulation TICK. Values random-walk around a baseline that depends on the station the robot is
-// at, so they change every cycle but stay realistic and, by default, inside the NORMAL band.
-//
-// MANUAL OVERRIDES: a value that was pinned from the Simulation Lab or an "Instructor override" inject node
-// (e.g. { "gas": 75 }) is used as-is on every tick until it is released (r.ovr.<sensor> = null).
-// RANDOM HAZARDS: if the Simulation Lab switch is on, a short WARNING / CRITICAL / obstacle event is injected
-// from time to time so the system can be watched reacting without anybody touching it.
+// Generate sensor readings
+// Runs on every simulation tick. Temperature and gas random walk around a baseline for the station the robot is at, so they
+// change every second but stay in the normal range. A value pinned from the Simulation Lab or a manual override inject node
+// (for example { "gas": 75 }) is used on every tick until it is released. When the Simulation Lab switch is on, a short
+// warning, critical or obstacle event is injected from time to time.
 /* @include common */
 const cfg = global.get('cfg');
 const r = flow.get('robot');
@@ -17,7 +14,7 @@ const ovr = r.ovr;
 const profile = cfg.auto.profiles[stationIndex(cfg, r)];
 const hz = cfg.auto.hazard;
 
-// ---- optional random hazard events -------------------------------------------------------------------------
+// optional random hazard events
 if (ovr.hazards) {
     if (!r.hazard && Math.random() < hz.chancePerTick) {
         const kinds = ['GAS_WARNING', 'GAS_CRITICAL', 'TEMP_WARNING', 'TEMP_CRITICAL', 'OBSTACLE', 'OBSTACLE'];
@@ -31,7 +28,7 @@ if (ovr.hazards) {
 }
 const kind = r.hazard ? r.hazard.kind : null;
 
-// ---- temperature (°C, one decimal) -------------------------------------------------------------------------
+// temperature (°C, one decimal)
 if (ovr.temperature !== null) {
     s.temperature = ovr.temperature;
 } else {
@@ -42,7 +39,7 @@ if (ovr.temperature !== null) {
     s.temperature = round1(clamp(s.temperature + (target - s.temperature) * (hot ? 0.5 : 0.2) + gauss() * 0.7, lo, hi));
 }
 
-// ---- gas concentration (integer) --------------------------------------------------------------------------
+// gas concentration (integer)
 if (ovr.gas !== null) {
     s.gas = ovr.gas;
 } else {
@@ -53,7 +50,7 @@ if (ovr.gas !== null) {
     s.gas = Math.round(clamp(s.gas + (target - s.gas) * (leak ? 0.5 : 0.25) + gauss() * 1.8, lo, hi));
 }
 
-// ---- obstacle (boolean) -----------------------------------------------------------------------------------
+// obstacle (boolean)
 s.obstacle = ovr.obstacle !== null ? ovr.obstacle : kind === 'OBSTACLE';
 
 if (r.hazard) {
@@ -62,5 +59,5 @@ if (r.hazard) {
 }
 
 flow.set('robot', r);
-node.status({ fill: 'blue', shape: 'dot', text: 'T ' + s.temperature + '°C · gas ' + s.gas + ' · obstacle ' + (s.obstacle ? 'YES' : 'no') + (r.hazard ? ' · hazard ' + r.hazard.kind : '') });
+node.status({ fill: 'blue', shape: 'dot', text: 'T ' + s.temperature + '°C, gas ' + s.gas + ', obstacle ' + (s.obstacle ? 'yes' : 'no') + (r.hazard ? ', hazard ' + r.hazard.kind : '') });
 return msg;

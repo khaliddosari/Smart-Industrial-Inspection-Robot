@@ -1,15 +1,14 @@
-// INITIALIZE ROBOT STATE
-// Runs once at deploy (Inject "Start robot"). Creates the single object that describes the robot and its environment; every
-// other robot-side node reads and updates it through flow context ("robot"). The Simulation Lab "Reset simulation" button
-// builds the same object again (via the Apply Manual Overrides node).
+// Initialize robot state
+// Runs once at deploy. Creates the object that describes the robot and its surroundings (flow context "robot"). Every other
+// robot node reads and updates it. The Simulation Lab "Reset simulation" button builds the same object again.
 //
-//   activity : DOCKED | TRAVEL | INSPECT | RETURN       what the robot is doing (the published STATE is derived from it)
-//   p, dir   : position along the route in ticks (0 = Station A, 3 x legTicks = Station D) and last direction
-//   target   : next station index to inspect (1 = B, 2 = C, 3 = D, 4 = route complete)
-//   homing   : null | 'HOME' (operator command) | 'ROUTE_COMPLETE' (finished D, driving back to A)
-//   paused   : true after STOP / obstacle / RESET - the robot stays HALTED until the operator sends GO
-//   emergency: null or {cause, station, value}  latched by a CRITICAL gas / temperature reading, cleared only by a valid RESET
-//   lowBatt  : latched when battery <= 20 %, released when the battery exceeds 30 % while charging
+//   activity : DOCKED, TRAVEL, INSPECT or RETURN. What the robot is doing; the published state is derived from it
+//   p, dir   : position along the route in ticks (0 is Station A, 3 x legTicks is Station D) and the last direction
+//   target   : next station to inspect (1 is B, 2 is C, 3 is D, 4 means the route is complete)
+//   homing   : null, 'HOME' (operator command) or 'ROUTE_COMPLETE' (finished D, driving back to A)
+//   paused   : true after STOP, an obstacle or RESET; the robot stays HALTED until the operator sends GO
+//   emergency: null, or {cause, station, value}. Set by a critical gas or temperature reading, cleared only by a valid RESET
+//   lowBatt  : set at battery 20 % or less, released above 30 % while charging
 const cfg = global.get('cfg');
 if (!cfg) {
     node.status({ fill: 'yellow', shape: 'ring', text: 'waiting for configuration' });

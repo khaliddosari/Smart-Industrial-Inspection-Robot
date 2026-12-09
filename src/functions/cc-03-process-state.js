@@ -1,7 +1,6 @@
-// PROCESS ROBOT STATE  (MQTT IN  .../state)
-// Stores the robot's reported state and extracts the command feedback: every state message carries the result of the most
-// recent operator command (ACCEPTED / REJECTED + reason), which is how the dashboard can show a rejection by a safety rule.
-// Accepts the normal JSON state message and, for convenience, a bare state name such as "MOVING".
+// Process robot state (MQTT in .../state)
+// Stores the robot's state and picks out the answer to the last command (ACCEPTED or REJECTED with a reason), which is how the
+// dashboard shows a rejection by a safety rule. Accepts the JSON state message, and also a bare state name such as "MOVING".
 const cfg = global.get('cfg');
 const cc = flow.get('cc');
 if (!cfg || !cc) { return null; }
@@ -20,7 +19,7 @@ if (!st || typeof st !== 'object' || typeof st.state !== 'string') {
 cc.state = st;
 cc.stateTs = Date.now();
 
-// command feedback ---------------------------------------------------------------------------------------------
+// command feedback
 const lc = st.last_command;
 if (lc && typeof lc.n === 'number') {
     if (!cc.cmd.baselined) {

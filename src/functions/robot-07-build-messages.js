@@ -1,10 +1,10 @@
-// BUILD STATE, TELEMETRY AND SIMULATION-LAB MESSAGES
-// Last node of the robot chain. Turns the robot object into the three outgoing messages:
-//   output 1 -> MQTT OUT  .../state       what the robot is doing and why (+ result of the last operator command)
-//   output 2 -> MQTT OUT  .../telemetry   sensor data, battery and location   {"temperature":38,"gas":20,"battery":64,"obstacle":false,"location":"Station C"}
-//   output 3 -> Simulation Lab panel      local only (not MQTT): which sensors are pinned, so the instructor can see them
-// The state message is sent BEFORE the telemetry message of the same sample, so a subscriber always knows the robot's
-// reaction by the time it sees the reading that caused it.
+// Build state, telemetry and Simulation Lab messages
+// Last node of the robot chain. Turns the robot object into three messages:
+//   output 1  MQTT out .../state      what the robot does and why, plus the result of the last command
+//   output 2  MQTT out .../telemetry  sensors, battery and location, for example {"temperature":38,"gas":20,"battery":64,"obstacle":false,"location":"Station C"}
+//   output 3  Simulation Lab panel    local only, shows which sensors are held
+//
+// The state goes out before the telemetry of the same sample, so a subscriber knows the reaction before it sees the reading.
 /* @include common */
 const cfg = global.get('cfg');
 const r = flow.get('robot');
@@ -42,7 +42,7 @@ const telemetry = {
 const state = {
     state: r.state,
     reason: r.reason,
-    status_text: r.reason ? r.state + ' — ' + r.reason : r.state,
+    status_text: r.reason ? r.state + ': ' + r.reason : r.state,
     location: here.name,
     area: here.area,
     heading: heading,

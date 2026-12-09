@@ -1,9 +1,10 @@
-// BATTERY MODEL  (drain while moving, charge while docked)
-// Runs on every simulation TICK, using the state the robot was in at the end of the previous tick:
-//   MOVING / RETURNING -> battery falls   (gentler during the automatic low-battery return)
-//   CHARGING           -> battery rises   (capped at 100 %)
-//   anything else      -> unchanged       (INSPECTING, HALTED and EMERGENCY HALT do not use the drive motors)
-// A battery level typed into the Simulation Lab is applied immediately by the override node, not here.
+// Battery model
+// Runs on every simulation tick, using the state from the end of the previous tick:
+//   MOVING or RETURNING  the battery falls (slower during the automatic low battery return)
+//   CHARGING             the battery rises, up to 100 %
+//   anything else        unchanged
+//
+// A battery level set in the Simulation Lab is applied at once by the override node, not here.
 /* @include common */
 const cfg = global.get('cfg');
 const r = flow.get('robot');

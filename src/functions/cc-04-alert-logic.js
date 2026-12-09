@@ -1,12 +1,12 @@
-// ALERT LOGIC  (control center safety logic: thresholds -> alerts)
+// Alert logic
 // Compares the latest readings with the thresholds in global.cfg and publishes an alert to MQTT  .../alerts  whenever a
-// condition CHANGES level (edge-triggered, so a persistent hazard does not flood the alert panel):
-//     NORMAL -> WARNING   WARNING alert         "A WARNING generates an alert"
-//     any    -> CRITICAL  CRITICAL alert        (the robot has already put itself into EMERGENCY HALT; the alert names that state)
+// condition changes level, so a hazard that stays does not repeat:
+//     NORMAL -> WARNING   WARNING alert
+//     any    -> CRITICAL  CRITICAL alert
 //     back to NORMAL      RESOLVED alert
-// It also watches the telemetry link (raised by the watchdog) as a fifth condition.
-// Every alert carries what the operator needs: type, severity, station, the sensor reading and the robot state, e.g.
-//     CRITICAL — Hazardous gas detected — Station C — Gas Level: 76 — Robot: EMERGENCY HALT
+// The telemetry link (from the watchdog) is checked as a fifth condition.
+// Every alert has a type, severity, station, sensor reading and robot state, and a one-line message:
+//     CRITICAL | Hazardous gas detected | Station C | Gas Level: 76 | Robot: EMERGENCY HALT
 /* @include common */
 const cfg = global.get('cfg');
 const cc = flow.get('cc');
@@ -75,7 +75,7 @@ Object.keys(current).forEach(function (k) {
             reading: read,
             value: valueOf(k),
             robot_state: state,
-            message: label + ' — ' + title + ' — ' + station + ' — ' + read + ' — Robot: ' + state
+            message: label + ' | ' + title + ' | ' + station + ' | ' + read + ' | Robot: ' + state
         }
     });
 });

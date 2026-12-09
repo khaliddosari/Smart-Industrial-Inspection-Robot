@@ -1,11 +1,8 @@
-// OPERATOR COMMAND GATE  (safety rules for GO / STOP / HOME / RESET)
-// Only acts on COMMAND events (everything else passes straight through). The robot - not the dashboard - is the
-// authority: even a command published by hand from another MQTT client is checked here against the safety priority
-//
-//        EMERGENCY HALT  >  LOW-BATTERY RETURN  >  OBSTACLE  >  OPERATOR COMMANDS
-//
-// Every command gets an explicit result (ACCEPTED / REJECTED) plus a human-readable reason. The result is published
-// in the next state message (last_command) so the dashboard can show it, including rejections.
+// Operator command gate
+// Checks GO, STOP, HOME and RESET against the safety priority (emergency, low battery, obstacle, operator). Other events pass
+// straight through. The robot decides, not the dashboard: a command published by hand from another MQTT client is checked here too.
+// Every command gets ACCEPTED or REJECTED and a reason. It goes out in the next state message (last_command), which is how the
+// dashboard shows rejections.
 /* @include common */
 const cfg = global.get('cfg');
 const r = flow.get('robot');

@@ -1,13 +1,12 @@
-// ROBOT SAFETY MONITOR
-// Runs for EVERY event (tick, operator command, manual override, init) so the robot reacts to a hazard immediately.
-// It classifies the sensors against the thresholds in global.cfg and maintains the three safety latches:
+// Robot safety monitor
+// Runs for every event (tick, command, override, init) so the robot reacts to a hazard at once. It classifies the sensors
+// against the thresholds in global.cfg and keeps three latches:
+//   1. Emergency: critical gas (70 or more) or critical temperature (above 65). Stays until a valid RESET.
+//   2. Low battery: 20 % or less. Released only above 30 % while charging at Station A.
+//   3. Obstacle: pauses the robot unless an emergency or the low battery return already controls it.
 //
-//   1. EMERGENCY  - CRITICAL gas (>= 70) or CRITICAL temperature (> 65 °C). Latched: stays until a valid RESET.
-//   2. LOW BATTERY - battery <= 20 %. Latched: released only when the battery EXCEEDS 30 % while charging at Station A.
-//   3. OBSTACLE   - holds the robot (paused) unless EMERGENCY or LOW BATTERY already controls it.
-//
-// SAFETY PRIORITY (Section 5):  EMERGENCY HALT  >  LOW-BATTERY RETURN  >  OBSTACLE  >  OPERATOR COMMANDS.
-// The Operator Command Gate and the Navigation node later in the chain apply that ordering.
+// Priority: EMERGENCY HALT, then LOW BATTERY RETURN, then OBSTACLE, then OPERATOR COMMANDS. The command gate and the
+// navigation node later in the chain apply it.
 /* @include common */
 const cfg = global.get('cfg');
 const r = flow.get('robot');
@@ -24,7 +23,7 @@ const levels = {
 const criticalNow = levels.temperature === 'CRITICAL' || levels.gas === 'CRITICAL';
 const where = stationName(cfg, r);
 
-// 1. EMERGENCY latch ------------------------------------------------------------------------------------------
+// 1. EMERGENCY latch
 if (!r.emergency && criticalNow) {
     const cause = levels.gas === 'CRITICAL' ? 'GAS' : 'TEMPERATURE';
     r.emergency = {
@@ -35,14 +34,14 @@ if (!r.emergency && criticalNow) {
     };
 }
 
-// 2. LOW-BATTERY latch ----------------------------------------------------------------------------------------
+// 2. LOW-BATTERY latch
 if (!r.lowBatt && batt <= cfg.battery.returnAtOrBelow) {
     r.lowBatt = true;
 } else if (r.lowBatt && r.activity === 'DOCKED' && !r.emergency && batt > cfg.battery.resumeAbove) {
     r.lowBatt = false; // "Once battery exceeds 30% while charging, the robot automatically returns to NORMAL"
 }
 
-// 3. OBSTACLE hold --------------------------------------------------------------------------------------------
+// 3. OBSTACLE hold
 if (s.obstacle && !r.emergency && !r.lowBatt && !r.paused) {
     r.paused = true;
     r.haltCause = 'OBSTACLE';

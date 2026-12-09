@@ -1,7 +1,6 @@
-// PARSE OPERATOR COMMAND  (MQTT IN  .../control)
-// The operator side publishes plain-text commands: GO, STOP, HOME, RESET.
-// To be forgiving during a live demo this node also accepts lower case, "RETURN HOME", and JSON such as {"command":"GO"}.
-// Output: msg.event = 'COMMAND', msg.command = 'GO' | 'STOP' | 'HOME' | 'RESET' | <unknown text>.
+// Parse operator command (MQTT in .../control)
+// Commands arrive as plain text: GO, STOP, HOME or RESET. This node also accepts lower case, "RETURN HOME" and JSON such as
+// {"command":"GO"}. Output: msg.event = 'COMMAND' and msg.command = 'GO', 'STOP', 'HOME', 'RESET' or the unknown text.
 let raw = msg.payload;
 if (Buffer.isBuffer(raw)) { raw = raw.toString('utf8'); }
 

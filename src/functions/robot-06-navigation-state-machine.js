@@ -1,11 +1,10 @@
-// NAVIGATION & STATE MACHINE
-// 1. On a TICK it moves the robot one step along the route A -> B -> C -> D and back to A:
-//      DOCKED --GO--> TRAVEL --arrive--> INSPECT --done--> TRAVEL ... --D done--> RETURN --arrive A--> DOCKED
-// 2. On EVERY event it derives the one published state from the latches, in strict priority order:
+// Navigation and state machine
+// 1. On a tick, moves the robot one step along the route A, B, C, D and back to A:
+//      DOCKED, GO, TRAVEL, arrive, INSPECT, done, TRAVEL ... done at D, RETURN, arrive at A, DOCKED
+// 2. On every event, derives the one published state from the latches, in priority order:
+//      EMERGENCY HALT, then LOW BATTERY RETURN, then OBSTACLE or STOP (HALTED), then the normal activity.
 //
-//      EMERGENCY HALT  >  LOW-BATTERY RETURN  >  OBSTACLE / STOP (HALTED)  >  normal activity
-//
-//    MOVING | INSPECTING | HALTED | EMERGENCY HALT | RETURNING | CHARGING   (Section 5: always exactly one of these)
+// The result is always one of MOVING, INSPECTING, HALTED, EMERGENCY HALT, RETURNING or CHARGING.
 /* @include common */
 const cfg = global.get('cfg');
 const r = flow.get('robot');
@@ -24,7 +23,7 @@ function dockArrive() {
     r.paused = false; r.haltCause = null;
 }
 
-// ---- 1. movement ------------------------------------------------------------------------------------------
+// 1. movement
 if (tick && !r.emergency) {
     if (r.lowBatt) {
         // Automatic return to base: outranks the operator, obstacles and any pause.
@@ -56,7 +55,7 @@ if (tick && !r.emergency) {
     }
 }
 
-// ---- 2. derive the single published state ----------------------------------------------------------------
+// 2. derive the single published state
 const idx = stationIndex(cfg, r);
 const here = cfg.stations[idx];
 const goalStation = cfg.stations[Math.min(r.target, lastIdx)];

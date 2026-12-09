@@ -1,8 +1,7 @@
-// TELEMETRY LINK WATCHDOG  (runs every second)
-// If no telemetry has arrived for longer than cfg.link.watchdogSec seconds, the control center marks the link LOST so the
-// operator is never left looking at frozen numbers that look live. Alert Logic raises a CRITICAL "link lost" alert, and
-// RESOLVES it when telemetry resumes (Process Telemetry flips the link back to OK).
-//   output 1 -> Alert Logic        output 2 -> Compose Dashboard View
+// Telemetry link watchdog (every second)
+// If no telemetry arrives for more than cfg.link.watchdogSec seconds the link is marked LOST, so the operator never looks at
+// frozen numbers that seem live. Alert Logic raises a critical "link lost" alert and resolves it when telemetry resumes.
+//   output 1  Alert Logic        output 2  Compose Dashboard View
 const cfg = global.get('cfg');
 const cc = flow.get('cc');
 if (!cfg || !cc) { return null; }

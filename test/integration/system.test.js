@@ -71,12 +71,12 @@ describe('operator commands over MQTT (the robot enforces the rules)', () => {
 describe('critical gas: EMERGENCY HALT, alert, RESET rules (Sections 4.2 and 5)', () => {
   it('"Gas 75 CRITICAL" -> EMERGENCY HALT within a second, plus the documented alert on the alerts topic', T, async () => {
     const mark = sys.mark();
-    await sys.inject('Gas 75 · CRITICAL');
+    await sys.inject('Gas 75 (critical)');
     const halt = await sys.waitState('EMERGENCY HALT', { since: mark, timeout: 4000 });
     assert.equal(halt.json.emergency.cause, 'GAS');
     assert.match(halt.json.emergency.station, /^Station [BCD]$/);
     const alert = await sys.waitFor('alerts', (a) => a.type === 'GAS' && a.severity === 'CRITICAL', { since: mark, timeout: 4000 });
-    assert.equal(alert.json.message, `CRITICAL — Hazardous gas detected — ${halt.json.emergency.station} — Gas Level: 75 — Robot: EMERGENCY HALT`);
+    assert.equal(alert.json.message, `CRITICAL | Hazardous gas detected | ${halt.json.emergency.station} | Gas Level: 75 | Robot: EMERGENCY HALT`);
     assert.equal(alert.topic, 'industrial/robot01_itest/alerts');
   });
 
@@ -95,7 +95,7 @@ describe('critical gas: EMERGENCY HALT, alert, RESET rules (Sections 4.2 and 5)'
 
   it('after the gas is back to normal the emergency is still latched until a valid RESET, which leaves the robot HALTED', T, async () => {
     let mark = sys.mark();
-    await sys.inject('Gas 20 · NORMAL');
+    await sys.inject('Gas 20 (normal)');
     await sys.waitFor('alerts', (a) => a.type === 'GAS' && a.status === 'RESOLVED', { since: mark, timeout: 4000 });
     await sleep(600);
     assert.equal(sys.last('state').json.state, 'EMERGENCY HALT');
@@ -107,7 +107,7 @@ describe('critical gas: EMERGENCY HALT, alert, RESET rules (Sections 4.2 and 5)'
   });
 
   it('GO resumes the route afterwards', T, async () => {
-    await sys.inject('Release all sensors to AUTO');
+    await sys.inject('Release all sensors to auto');
     const mark = sys.mark();
     await sys.command('GO');
     await sys.waitFor('state', (s) => (s.state === 'MOVING' || s.state === 'INSPECTING') && s.last_command.command === 'GO', { since: mark });
@@ -115,18 +115,18 @@ describe('critical gas: EMERGENCY HALT, alert, RESET rules (Sections 4.2 and 5)'
 });
 
 describe('obstacle (Section 4.3)', () => {
-  it('obstacle -> "HALTED — OBSTACLE DETECTED" and a WARNING alert; GO refused until it clears', T, async () => {
+  it('obstacle -> "HALTED: OBSTACLE DETECTED" and a WARNING alert; GO refused until it clears', T, async () => {
     let mark = sys.mark();
-    await sys.inject('Obstacle ON');
+    await sys.inject('Obstacle on');
     const s = await sys.waitState('HALTED', { since: mark, timeout: 4000 });
-    assert.equal(s.json.status_text, 'HALTED — OBSTACLE DETECTED');
+    assert.equal(s.json.status_text, 'HALTED: OBSTACLE DETECTED');
     const a = await sys.waitFor('alerts', (x) => x.type === 'OBSTACLE', { since: mark, timeout: 4000 });
     assert.equal(a.json.severity, 'WARNING');
     mark = sys.mark();
     await sys.command('GO');
     const rej = await sys.waitFor('state', (x) => x.last_command && x.last_command.command === 'GO' && x.last_command.result === 'REJECTED', { since: mark });
     assert.match(rej.json.last_command.reason, /Obstacle/);
-    await sys.inject('Obstacle OFF (path clear)');
+    await sys.inject('Obstacle off (path clear)');
     await sleep(600);
     assert.equal(sys.last('state').json.state, 'HALTED', 'stays halted until GO');
     mark = sys.mark();
@@ -138,13 +138,13 @@ describe('obstacle (Section 4.3)', () => {
 describe('battery (Section 4.4)', () => {
   it('28 % -> WARNING alert only; 18 % -> automatic return, GO ignored, then CHARGING at Station A', T, async () => {
     let mark = sys.mark();
-    await sys.inject('Battery 28 % · LOW WARNING');
+    await sys.inject('Battery 28 % (low warning)');
     const w = await sys.waitFor('alerts', (a) => a.type === 'BATTERY', { since: mark, timeout: 4000 });
     assert.equal(w.json.severity, 'WARNING');
     assert.notEqual(sys.last('state').json.state, 'RETURNING');
 
     mark = sys.mark();
-    await sys.inject('Battery 18 % · AUTO RETURN');
+    await sys.inject('Battery 18 % (auto return)');
     const ret = await sys.waitState('RETURNING', { since: mark, timeout: 4000 });
     assert.equal(ret.json.low_battery_lock, true);
     const crit = await sys.waitFor('alerts', (a) => a.type === 'BATTERY' && a.severity === 'CRITICAL', { since: mark, timeout: 4000 });
@@ -174,7 +174,7 @@ describe('telemetry link watchdog (control center safety logic)', () => {
     let mark = sys.mark();
     await sys.setNodeDisabled(`Simulation tick (every ${0.25} s, TEST SPEED)`, true);
     const lost = await sys.waitFor('alerts', (a) => a.type === 'COMMUNICATION' && a.severity === 'CRITICAL', { since: mark, timeout: 20000 });
-    assert.match(lost.json.message, /^CRITICAL \u2014 Telemetry link lost/);
+    assert.match(lost.json.message, /^CRITICAL \| Telemetry link lost/);
     mark = sys.mark();
     await sys.setNodeDisabled(`Simulation tick (every ${0.25} s, TEST SPEED)`, false);
     const back = await sys.waitFor('alerts', (a) => a.type === 'COMMUNICATION' && a.status === 'RESOLVED', { since: mark, timeout: 20000 });

@@ -1,7 +1,6 @@
-// INITIALIZE CONTROL CENTER STATE
-// Runs once at deploy. Creates the control center's own memory (flow context "cc"): the latest telemetry and robot state it
-// has received over MQTT, per-sensor levels, history for the sparklines, the alert list and the command log.
-// Nothing here is shared with the robot side - the control center only knows what arrives over MQTT.
+// Initialize control center state
+// Runs once at deploy. Creates the control center's memory (flow context "cc"): the latest telemetry and robot state received
+// over MQTT, the level of each sensor, the alert list and the command log. It shares nothing with the robot side.
 const cfg = global.get('cfg');
 if (!cfg) {
     node.status({ fill: 'yellow', shape: 'ring', text: 'waiting for configuration' });
@@ -15,9 +14,6 @@ flow.set('cc', {
     telTs: null,           // when telemetry last arrived
     telCount: 0,
     levels: { temperature: 'NORMAL', gas: 'NORMAL', battery: 'NORMAL', obstacle: 'NORMAL' },
-    hist: { temperature: [], gas: [], battery: [] },
-    histTs: 0,
-    telLog: [],
     state: null,           // latest message from .../state
     stateTs: null,
     alertLevels: { temperature: 'NORMAL', gas: 'NORMAL', battery: 'NORMAL', obstacle: 'NORMAL', link: 'NORMAL' }, // what alerts were last raised for

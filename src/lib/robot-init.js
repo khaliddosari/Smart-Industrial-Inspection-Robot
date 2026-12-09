@@ -1,4 +1,4 @@
-/* ---- robot factory (single source: src/lib/robot-init.js; used by "Initialize Robot State" and the Simulation Lab reset) ---- */
+/* Robot factory (src/lib/robot-init.js), used by Initialize Robot State and the Simulation Lab reset */
 function newRobot(cfg) {
     const home = cfg.auto.profiles[0];
     return {
@@ -15,7 +15,7 @@ function newRobot(cfg) {
         lowBatt: false,
         battery: cfg.battery.startPct,
         sensors: { temperature: home.temp, gas: home.gas, obstacle: false },
-        ovr: { temperature: null, gas: null, obstacle: null, hazards: false }, // manual overrides ("pins") from the Simulation Lab / inject nodes
+        ovr: { temperature: null, gas: null, obstacle: null, hazards: false }, // values held from the Simulation Lab or the inject nodes
         hazard: null,
         state: 'CHARGING',
         reason: 'DOCKED AT STATION A',
@@ -25,4 +25,3 @@ function newRobot(cfg) {
         startedAt: Date.now()
     };
 }
-/* ---- end of robot factory ---- */

@@ -233,7 +233,7 @@ describe('Section 4.2 / 5 - critical gas and temperature -> EMERGENCY HALT', () 
     assert.equal(rec.state.emergency.cause, 'GAS');
     assert.equal(rec.state.emergency.station, 'Station C');
     assert.equal(rec.state.emergency.value, 76);
-    assert.match(rec.state.status_text, /^EMERGENCY HALT — CRITICAL GAS AT STATION C$/);
+    assert.match(rec.state.status_text, /^EMERGENCY HALT: CRITICAL GAS AT STATION C$/);
     rig.ticks(12);
     assert.equal(rig.state.route.position, posBefore, 'normal movement must stop');
     assert.equal(rig.state.state, 'EMERGENCY HALT');
@@ -335,20 +335,20 @@ describe('Section 4.2 / 5 - critical gas and temperature -> EMERGENCY HALT', () 
 });
 
 describe('Section 4.3 - obstacle', () => {
-  it('obstacle while MOVING: robot stops and reports exactly "HALTED — OBSTACLE DETECTED"', () => {
+  it('obstacle while MOVING: robot stops and reports exactly "HALTED: OBSTACLE DETECTED"', () => {
     rig.cmd('GO');
     rig.ticks(2);
     const pos = rig.state.route.position;
     const rec = rig.override({ obstacle: true });
     assert.equal(rec.state.state, 'HALTED');
-    assert.equal(rec.state.status_text, 'HALTED — OBSTACLE DETECTED');
+    assert.equal(rec.state.status_text, 'HALTED: OBSTACLE DETECTED');
     rig.ticks(6);
     assert.equal(rig.state.route.position, pos);
   });
 
   it('obstacle while INSPECTING also halts the robot', () => {
     goTo('Station B');
-    assert.equal(rig.override({ obstacle: true }).state.status_text, 'HALTED — OBSTACLE DETECTED');
+    assert.equal(rig.override({ obstacle: true }).state.status_text, 'HALTED: OBSTACLE DETECTED');
   });
 
   it('GO and HOME are rejected while the obstacle is still there', () => {
@@ -421,7 +421,7 @@ describe('Section 4.4 - battery', () => {
     goTo('Station B');
     const rec = rig.override({ battery: 18 });
     assert.equal(rec.state.state, 'RETURNING');
-    assert.equal(rec.state.status_text, 'RETURNING — LOW BATTERY AUTO RETURN TO BASE');
+    assert.equal(rec.state.status_text, 'RETURNING: LOW BATTERY AUTO RETURN TO BASE');
     const go = rig.cmd('GO');
     assert.equal(go.state.last_command.result, 'REJECTED');
     assert.match(go.state.last_command.reason, /ignored/);

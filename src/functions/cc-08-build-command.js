@@ -1,8 +1,8 @@
-// BUILD OPERATOR COMMAND  (dashboard buttons -> MQTT  .../control)
-// Each dashboard button sends its command word as the payload (GO, STOP, HOME or RESET). This node validates it, remembers it
-// as "pending" so the Operator Control Panel can show "sent, waiting for the robot", and publishes the plain-text command.
-// The robot decides whether to obey: its answer (ACCEPTED or REJECTED + reason) comes back in the next state message.
-//   output 1 -> MQTT OUT  .../control        output 2 -> Compose Dashboard View
+// Build operator command (dashboard buttons to MQTT .../control)
+// Each button sends its command word: GO, STOP, HOME or RESET. This node checks it, remembers it as pending so the dashboard
+// can show "sent, waiting for the robot", and publishes the plain text command. The robot decides whether to obey, and its
+// answer comes back in the next state message.
+//   output 1  MQTT out .../control        output 2  Compose Dashboard View
 const cfg = global.get('cfg');
 const cc = flow.get('cc');
 if (!cfg || !cc) { return null; }

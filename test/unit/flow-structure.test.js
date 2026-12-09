@@ -28,7 +28,7 @@ for (const flavor of flavors) {
     const named = (name) => { const n = nodes.find((x) => x.name === name); assert.ok(n, `node "${name}" exists`); return n; };
 
     it('has the three documented tabs: overview, robot side, control-center side', () => {
-      assert.deepEqual(tabs.map((t) => t.label), ['0. Overview & Configuration', '1. Robot & Environment (Simulation)', '2. Control Center (Dashboard)']);
+      assert.deepEqual(tabs.map((t) => t.label), ['0. Overview and Configuration', '1. Robot and Environment', '2. Control Center']);
     });
 
     it('every node is clearly named (no "function 1", "mqtt out 2" ...)', () => {

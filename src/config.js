@@ -1,21 +1,14 @@
 'use strict';
 /**
- * Single source of truth for every number the system uses.
+ * Every number the system uses: topics, stations, thresholds, battery and timing.
+ * The build turns this object into the "Load System Configuration" function node (tab 0), which publishes it as global.cfg.
+ * All function nodes read their thresholds from there.
  *
- * The build script turns this object into the "Load System Configuration" function node
- * (flow tab "0. Overview & Configuration"), which publishes it as global.cfg at deploy time.
- * Every function node reads its thresholds/timings from global.cfg, so changing a value here
- * (or in that node, inside the editor) changes the behaviour of the robot AND the control center.
- *
- * Interpretation notes (the course spec has two typos that we resolved as follows):
- *  - Temperature WARNING is printed as "< 50°C >= 65°C", which can never be true. We read it as
- *    "above 50 °C and up to 65 °C", which is the only reading consistent with NORMAL <= 50 and
- *    CRITICAL > 65.
- *  - The status icons in the spec file are corrupted (U+FFFD); we use green / yellow / red circles.
+ * The spec prints the temperature WARNING band as "< 50 >= 65", which can never be true. It is read as above 50 and up to 65,
+ * the only reading that fits NORMAL <= 50 and CRITICAL > 65.
  */
 
-// The public broker is shared with everybody, so every topic ends in a unique suffix (industrial/robot01_<suffix>/...).
-// This default is random: two copies of the project can never receive each other's robot unless they use the same suffix.
+// The public broker is shared, so every topic ends in a suffix: industrial/robot01_<suffix>/...
 const DEFAULT_SUFFIX = 'gc753';
 
 function sanitizeSuffix(suffix) {
@@ -38,7 +31,7 @@ function makeConfig(opts = {}) {
       control: `${topicBase}/control`
     },
 
-    // The four inspection stations, in route order (Section 3 of the spec).
+    // The four inspection stations, in route order.
     stations: [
       { id: 'A', name: 'Station A', area: 'Charging Dock', purpose: 'Robot starting point and charging location' },
       { id: 'B', name: 'Station B', area: 'Equipment Area', purpose: 'Equipment inspection' },
@@ -46,30 +39,28 @@ function makeConfig(opts = {}) {
       { id: 'D', name: 'Station D', area: 'Storage Area', purpose: 'Final inspection point' }
     ],
 
-    // Simulation timing, measured in ticks. One tick = one run of the 1-second Inject node.
+    // Timing in ticks (one tick is one run of the 1 second Inject node)
     route: {
       legTicks: 4, // ticks needed to drive from one station to the next
       inspectTicks: 5 // ticks spent in INSPECTING at each station
     },
 
-    // Section 4.1 - Temperature (°C)
+    // Temperature (°C)
     temperature: { min: 20, max: 80, warnAbove: 50, critAbove: 65, unit: '°C' },
-    // Section 4.2 - Gas concentration
+    // Gas
     gas: { min: 0, max: 100, warnAtOrAbove: 50, critAtOrAbove: 70, unit: '' },
-    // Section 4.4 - Battery (%)
+    // Battery (%)
     battery: {
-      startPct: 60, // the robot starts docked and charging, so the charging behaviour is visible from the first second
-      warnAtOrBelow: 30, // 21-30 % -> LOW BATTERY WARNING
-      returnAtOrBelow: 20, // <= 20 % -> AUTO RETURN TO BASE (cannot be overridden by the operator)
-      resumeAbove: 30, // the low-battery lock is released once the battery EXCEEDS 30 % while charging
-      drainPerTick: 1.0, // % lost per tick while MOVING / RETURNING
-      lowReturnDrainPerTick: 0.5, // gentler drain during the automatic low-battery return (limp-home mode)
+      startPct: 60, // starts docked and charging
+      warnAtOrBelow: 30, // 21 to 30 %: low battery warning
+      returnAtOrBelow: 20, // 20 % or less: automatic return to base, the operator cannot override it
+      resumeAbove: 30, // the lock is released once the battery is above 30 % while charging
+      drainPerTick: 1.0, // % lost per tick while MOVING or RETURNING
+      lowReturnDrainPerTick: 0.5, // slower drain during the automatic return
       chargePerTick: 2.0 // % gained per tick while CHARGING
     },
 
-    // Section 4 - "values must vary during normal operation": the simulator random-walks around a
-    // per-station baseline. Baselines differ by area so the data looks like a real facility
-    // (equipment area runs warm, pipeline area has a little more background gas).
+    // Automatic readings random-walk around a baseline per station (the equipment area runs warm, the pipeline has more gas)
     auto: {
       profiles: [
         { temp: 31, gas: 6 }, // Station A - Charging Dock
@@ -77,18 +68,18 @@ function makeConfig(opts = {}) {
         { temp: 38, gas: 27 }, // Station C - Pipeline Area
         { temp: 34, gas: 12 } // Station D - Storage Area
       ],
-      tempBand: [24, 48], // automatic readings stay inside the NORMAL band
+      tempBand: [24, 48], // automatic readings stay in the NORMAL band
       gasBand: [2, 40],
       hazard: {
-        // optional "random hazard events" switch in the Simulation Lab
+        // the optional "random hazard events" switch in the Simulation Lab
         chancePerTick: 0.025,
         minTicks: 6,
         maxTicks: 12
       }
     },
 
-    // Control-center side
-    link: { watchdogSec: 5, historyPoints: 60, telemetryLogRows: 8, alertHistory: 8 }
+    // Control center: seconds without telemetry before the link counts as lost, and how many alerts are kept
+    link: { watchdogSec: 5, alertHistory: 8 }
   };
 }
 

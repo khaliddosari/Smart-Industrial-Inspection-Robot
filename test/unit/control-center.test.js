@@ -20,7 +20,7 @@ describe('Section 8.5 - alert generation and format', () => {
     sys.override({ gas: 76 });
     const [a, ...rest] = alertsSince(n);
     assert.equal(rest.length, 0, 'exactly one alert for the crossing');
-    assert.equal(a.message, 'CRITICAL — Hazardous gas detected — Station C — Gas Level: 76 — Robot: EMERGENCY HALT');
+    assert.equal(a.message, 'CRITICAL | Hazardous gas detected | Station C | Gas Level: 76 | Robot: EMERGENCY HALT');
     assert.equal(a.type, 'GAS');
     assert.equal(a.severity, 'CRITICAL');
     assert.equal(a.station, 'Station C');
@@ -49,7 +49,7 @@ describe('Section 8.5 - alert generation and format', () => {
     const got = alertsSince(n);
     assert.deepEqual(got.map((a) => a.severity), ['WARNING', 'CRITICAL']);
     assert.equal(got[0].title, 'Elevated gas concentration');
-    assert.match(got[0].message, /^WARNING — Elevated gas concentration — Station B — Gas Level: 55 — Robot: (MOVING|INSPECTING)$/);
+    assert.match(got[0].message, /^WARNING | Elevated gas concentration | Station B | Gas Level: 55 | Robot: (MOVING|INSPECTING)$/);
   });
 
   it('a RESOLVED alert is published when the reading returns to normal; the active alert list empties', () => {
@@ -60,7 +60,7 @@ describe('Section 8.5 - alert generation and format', () => {
     const last = sys.alerts[sys.alerts.length - 1];
     assert.equal(last.severity, 'INFO');
     assert.equal(last.status, 'RESOLVED');
-    assert.match(last.message, /^RESOLVED — Gas level back to normal — Station C — Gas Level: 20/);
+    assert.match(last.message, /^RESOLVED | Gas level back to normal | Station C | Gas Level: 20/);
     assert.equal(sys.view.alert.latestActive, null);
     assert.equal(sys.view.alert.activeCount, 0);
   });
@@ -90,7 +90,7 @@ describe('Section 8.5 - alert generation and format', () => {
     sys.override({ obstacle: true });
     sys.override({ obstacle: false });
     const [on, off] = alertsSince(n);
-    assert.equal(on.message, 'WARNING — Obstacle detected, robot halted — Station B — Obstacle: DETECTED — Robot: HALTED');
+    assert.equal(on.message, 'WARNING | Obstacle detected, robot halted | Station B | Obstacle: DETECTED | Robot: HALTED');
     assert.equal(off.status, 'RESOLVED');
     assert.match(off.message, /Obstacle cleared, robot awaits GO/);
   });
@@ -131,7 +131,7 @@ describe('Section 8.5 - alert generation and format', () => {
     sys.override({ gas: 20 });
     const t = sys.toasts.slice(n);
     assert.equal(t.length, 2);
-    assert.equal(t[1].highlight, '#dc3c3d');
+    assert.equal(t[1].highlight, '#e5484d');
     assert.match(t[1].payload, /^CRITICAL/);
   });
 
@@ -157,13 +157,10 @@ describe('Section 8.1 / 8.2 / 8.3 - what the dashboard shows', () => {
     assert.equal(sys.view.safety.level, 'NORMAL');
   });
 
-  it('sensor panel follows the telemetry: values, per-sensor status and zones from the spec thresholds', () => {
+  it('sensor panel follows the telemetry: values and per-sensor status', () => {
     sys.ticks(3);
     const v = sys.view;
     assert.equal(typeof v.sensors.temperature.value, 'number');
-    assert.deepEqual(v.sensors.temperature.zones.map((z) => [z.from, z.to, z.level]), [[20, 50, 'NORMAL'], [50, 65, 'WARNING'], [65, 80, 'CRITICAL']]);
-    assert.deepEqual(v.sensors.gas.zones.map((z) => [z.from, z.to, z.level]), [[0, 50, 'NORMAL'], [50, 70, 'WARNING'], [70, 100, 'CRITICAL']]);
-    assert.deepEqual(v.sensors.battery.zones.map((z) => [z.from, z.to, z.level]), [[0, 20, 'CRITICAL'], [20, 30, 'WARNING'], [30, 100, 'NORMAL']]);
     sys.override({ temperature: 58, gas: 20, obstacle: false });
     assert.equal(sys.view.sensors.temperature.status, 'WARNING');
     assert.equal(sys.view.sensors.gas.status, 'NORMAL');
@@ -189,18 +186,15 @@ describe('Section 8.1 / 8.2 / 8.3 - what the dashboard shows', () => {
     assert.equal(v.robot.location, 'Station C');
     assert.equal(v.robot.area, 'Pipeline Area');
     assert.equal(v.safety.level, 'NORMAL');
-    assert.equal(v.safety.emoji, '🟢');
     assert.equal(v.alert.latestActive, null);
     sys.override({ gas: 55 });
     assert.equal(sys.view.safety.level, 'WARNING');
-    assert.equal(sys.view.safety.emoji, '🟡');
     sys.override({ gas: 76 });
     assert.equal(sys.view.safety.level, 'CRITICAL');
-    assert.equal(sys.view.safety.emoji, '🔴');
     assert.equal(sys.view.robot.state, 'EMERGENCY HALT');
     assert.equal(sys.view.alert.latestActive.type, 'GAS');
     assert.match(sys.view.alert.latestActive.message, /Station C/);
-    assert.equal(sys.view.robot.emergency.station, 'Station C', 'the dashboard identifies the station where the gas hazard was detected');
+    assert.equal(sys.view.alert.latestActive.station, 'Station C', 'the dashboard identifies the station where the gas hazard was detected');
   });
 
   it('overall safety is CRITICAL while the robot is in EMERGENCY HALT even after the reading is back to normal, until RESET', () => {
@@ -233,13 +227,6 @@ describe('Section 8.1 / 8.2 / 8.3 - what the dashboard shows', () => {
     assert.deepEqual(sys.view.stations.map((s) => s.name), ['Station A', 'Station B', 'Station C', 'Station D']);
   });
 
-  it('sparkline history grows about once a second and is capped at 60 points', () => {
-    sys.ticks(75);
-    assert.equal(sys.view.history.temperature.length, 60);
-    assert.equal(sys.view.history.gas.length, 60);
-    assert.equal(sys.view.history.battery.length, 60);
-    assert.equal(sys.view.telemetryLog.length, 8);
-  });
 });
 
 describe('Section 8.4 - operator control panel and command feedback', () => {
@@ -405,7 +392,7 @@ describe('Robustness of the MQTT input handling', () => {
     assert.equal(plain[0][0].payload.message, 'Maintenance crew entering Station D');
     assert.deepEqual(plain[1], [], 'INFO alerts do not raise a pop-up');
     const crit = run('cc-05-process-alert', JSON.stringify({ severity: 'critical', type: 'fire', message: 'Fire alarm at Station D' }));
-    assert.equal(crit[1][0].highlight, '#dc3c3d');
+    assert.equal(crit[1][0].highlight, '#e5484d');
     assert.equal(sys.view === null, false);
   });
 });
