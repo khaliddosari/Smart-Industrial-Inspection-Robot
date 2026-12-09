@@ -1,98 +1,49 @@
-/* ==========================================================================================================================
-   Industrial Robot Control Center: shared theme (navy glass).
-   Palette = the "navy glass" house style ported to plain hex/rgba so it works in any browser: every surface, border and shadow
-   is a cool navy (hue 250-264); panels are translucent glass floating over a fixed gradient wash; status colours are the only
-   saturated colours and ALWAYS appear with a dot or icon and a word, never colour alone.
-   Status palette: good #0aac23, warning #fbb315, critical #dc3c3d (data-viz reference palette); blue = "running", slate = "idle".
-   ========================================================================================================================== */
+/* Dashboard theme: graphite surfaces, one accent, status colours only for status.
+   Spacing is on a 4px grid. Every status shows a dot and a word, never colour alone. */
 :root {
-  --ncc-bg: #f2f7fd;
-  --ncc-fg: #0b1733;
-  --ncc-muted: #3a4a66;
-  --ncc-primary: #0d2a61;
-  --ncc-ring: #33548c;
-  --ncc-card: rgba(255, 255, 255, 0.66);
-  --ncc-card-strong: rgba(255, 255, 255, 0.86);
-  --ncc-inner: rgba(255, 255, 255, 0.55);
-  --ncc-edge: rgba(255, 255, 255, 0.78);
-  --ncc-border: rgba(78, 100, 134, 0.26);
-  --ncc-hair: rgba(78, 100, 134, 0.18);
-  --ncc-shadow: 0 1px 2px rgba(14, 38, 84, 0.06), 0 12px 36px -14px rgba(14, 38, 84, 0.3);
-  --ncc-series: #1e4798;
-  --ncc-series-soft: #43aadd;
-
-  --ncc-good: #0aac23;  --ncc-good-ink: #00630f;  --ncc-good-bg: rgba(10, 172, 35, 0.13);  --ncc-good-line: rgba(10, 172, 35, 0.4);
-  --ncc-warn: #fbb315;  --ncc-warn-ink: #6b4300;  --ncc-warn-bg: rgba(251, 179, 21, 0.24); --ncc-warn-line: rgba(214, 143, 0, 0.5);
-  --ncc-crit: #dc3c3d;  --ncc-crit-ink: #9a1a1c;  --ncc-crit-bg: rgba(220, 60, 61, 0.13);  --ncc-crit-line: rgba(220, 60, 61, 0.45);
-  --ncc-run: #1b64be;   --ncc-run-ink: #0f4a96;   --ncc-run-bg: rgba(27, 100, 190, 0.13);  --ncc-run-line: rgba(27, 100, 190, 0.4);
-  --ncc-idle: #5b6785;  --ncc-idle-ink: #3b455f;  --ncc-idle-bg: rgba(91, 103, 133, 0.14); --ncc-idle-line: rgba(91, 103, 133, 0.35);
-
-  --ncc-radius: 16px;
-  --ncc-font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ncc-bg: #121214;
+  --ncc-surface: #18181b;
+  --ncc-raised: #202024;
+  --ncc-line: rgba(255, 255, 255, 0.08);
+  --ncc-line-strong: rgba(255, 255, 255, 0.16);
+  --ncc-text: #ececee;
+  --ncc-text-2: #a3a3ab;
+  --ncc-text-3: #8a8a92;
+  --ncc-accent: #6e9bff;
+  --ncc-good: #4cc38a;
+  --ncc-warn: #e5a83b;
+  --ncc-crit: #e5484d;
+  --ncc-idle: #8a8a92;
+  --ncc-font: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ncc-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  --ncc-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ---- tone system: any element with data-tone gets --tone* variables ------------------------------------------------- */
-[data-tone="NORMAL"], [data-tone="INFO"], [data-tone="RESOLVED"] { --tone: var(--ncc-good); --tone-ink: var(--ncc-good-ink); --tone-bg: var(--ncc-good-bg); --tone-line: var(--ncc-good-line); }
-[data-tone="WARNING"] { --tone: var(--ncc-warn); --tone-ink: var(--ncc-warn-ink); --tone-bg: var(--ncc-warn-bg); --tone-line: var(--ncc-warn-line); }
-[data-tone="CRITICAL"] { --tone: var(--ncc-crit); --tone-ink: var(--ncc-crit-ink); --tone-bg: var(--ncc-crit-bg); --tone-line: var(--ncc-crit-line); }
-[data-tone="RUN"] { --tone: var(--ncc-run); --tone-ink: var(--ncc-run-ink); --tone-bg: var(--ncc-run-bg); --tone-line: var(--ncc-run-line); }
-[data-tone="IDLE"] { --tone: var(--ncc-idle); --tone-ink: var(--ncc-idle-ink); --tone-bg: var(--ncc-idle-bg); --tone-line: var(--ncc-idle-line); }
+[data-tone="NORMAL"], [data-tone="INFO"], [data-tone="RESOLVED"] { --tone: var(--ncc-good); }
+[data-tone="WARNING"] { --tone: var(--ncc-warn); }
+[data-tone="CRITICAL"] { --tone: var(--ncc-crit); }
+[data-tone="RUN"] { --tone: var(--ncc-accent); }
+[data-tone="IDLE"] { --tone: var(--ncc-idle); }
 
-/* ---- glass panels and the pieces they are made of --------------------------------------------------------------------- */
-.ncc-root { font-family: var(--ncc-font); color: var(--ncc-fg); box-sizing: border-box; width: 100%; line-height: 1.35; }
+.ncc-root { font-family: var(--ncc-font); font-size: 14px; line-height: 20px; color: var(--ncc-text); box-sizing: border-box; width: 100%; }
 .ncc-root *, .ncc-root *::before, .ncc-root *::after { box-sizing: border-box; }
 .ncc-root [hidden] { display: none !important; }
 
-.ncc-panel { width: 100%; padding: 16px 18px 18px; }
-.ncc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-.ncc-title { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.01em; color: var(--ncc-primary); display: flex; align-items: center; gap: 9px; }
-.ncc-num { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 8px; font-size: 11.5px; font-weight: 700; color: var(--ncc-primary); background: rgba(207, 228, 252, 0.9); box-shadow: inset 0 0 0 1px var(--ncc-hair); }
-.ncc-head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.ncc-link { color: var(--ncc-run-ink); font-weight: 600; font-size: 13px; text-decoration: none; padding: 3px 8px; border-radius: 8px; }
-.ncc-link:hover { background: var(--ncc-run-bg); }
-.ncc-link:focus-visible { outline: 3px solid var(--ncc-ring); outline-offset: 1px; }
+.ncc-panel { width: 100%; padding: 20px; }
+.ncc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 20px; margin-bottom: 16px; }
+.ncc-title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ncc-text); }
+.ncc-meta { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--ncc-text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.ncc-chip { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--tone-ink, var(--ncc-idle-ink)); background: var(--tone-bg, var(--ncc-idle-bg)); box-shadow: inset 0 0 0 1px var(--tone-line, var(--ncc-idle-line)); white-space: nowrap; }
-.ncc-chip-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 500; font-size: 12px; color: var(--ncc-muted); background: rgba(255, 255, 255, 0.55); box-shadow: inset 0 0 0 1px var(--ncc-hair); max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.ncc-dot { display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--tone, var(--ncc-idle)); }
+.ncc-label { font-size: 12px; line-height: 16px; color: var(--ncc-text-3); }
+.ncc-value { display: flex; align-items: baseline; gap: 8px; height: 32px; margin-top: 4px; font-size: 28px; line-height: 32px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ncc-value .ncc-dot { align-self: center; }
+.ncc-unit { font-size: 14px; font-weight: 400; color: var(--ncc-text-3); }
+.ncc-sub { display: flex; align-items: center; gap: 8px; height: 20px; margin-top: 4px; font-size: 13px; color: var(--ncc-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ncc-stat { min-width: 0; }
+.ncc-stat[data-tone="WARNING"] .ncc-value, .ncc-stat[data-tone="CRITICAL"] .ncc-value { color: var(--tone); }
 
-.ncc-dot { position: relative; display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--tone, var(--ncc-idle)); flex: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .ncc-ping::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--tone, var(--ncc-run)); opacity: 0.6; animation: ncc-ping 1.7s cubic-bezier(0, 0, 0.2, 1) infinite; }
-  @keyframes ncc-ping { 75%, 100% { transform: scale(2.6); opacity: 0; } }
-}
+.ncc-root a, .ncc-root button, .ncc-root input { font-family: inherit; }
+.ncc-root :focus-visible { outline: 2px solid var(--ncc-accent); outline-offset: 2px; }
 
-/* inner "stat" cards: full-strength glass on a weaker container (only the innermost surface is strong) */
-.ncc-card { background: var(--ncc-card-strong); border-radius: 14px; padding: 13px 15px 14px; box-shadow: 0 0 0 1px var(--ncc-edge), 0 1px 2px rgba(14, 38, 84, 0.06); min-width: 0; position: relative; }
-.ncc-card[data-tone] { box-shadow: 0 0 0 1px var(--ncc-edge), inset 4px 0 0 var(--tone), 0 1px 2px rgba(14, 38, 84, 0.06); }
-.ncc-label { font-size: 11.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ncc-muted); }
-.ncc-big { font-size: 26px; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; margin-top: 5px; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; min-width: 0; }
-.ncc-big small { font-size: 15px; font-weight: 600; color: var(--ncc-muted); margin-left: -4px; }
-.ncc-sub { margin-top: 4px; font-size: 13px; color: var(--ncc-muted); overflow-wrap: anywhere; }
-
-.ncc-pill { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--tone-ink, var(--ncc-idle-ink)); background: var(--tone-bg, var(--ncc-idle-bg)); box-shadow: inset 0 0 0 1px var(--tone-line, var(--ncc-idle-line)); white-space: nowrap; }
-
-/* a meter: the unfilled track is a lighter step of the same ramp; zones show where WARNING / CRITICAL begin */
-.ncc-meter { position: relative; height: 8px; border-radius: 999px; background: rgba(78, 100, 134, 0.16); margin: 12px 0 6px; overflow: visible; }
-.ncc-meter-zone { position: absolute; top: 0; bottom: 0; }
-.ncc-meter-zone[data-tone="WARNING"] { background: rgba(251, 179, 21, 0.45); }
-.ncc-meter-zone[data-tone="CRITICAL"] { background: rgba(220, 60, 61, 0.4); }
-.ncc-meter-zone:first-child { border-radius: 999px 0 0 999px; }
-.ncc-meter-zone:last-child { border-radius: 0 999px 999px 0; }
-.ncc-meter-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--tone, var(--ncc-series)); transition: width 0.6s ease; min-width: 4px; }
-.ncc-meter-mark { position: absolute; top: -3px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--tone, var(--ncc-series)); box-shadow: 0 0 0 2px #fff, 0 1px 4px rgba(14, 38, 84, 0.4); transition: left 0.6s ease; }
-.ncc-meter-ticks { position: relative; height: 14px; font-size: 11px; color: var(--ncc-muted); }
-.ncc-meter-ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
-.ncc-meter-ticks span:first-child { transform: none; }
-.ncc-meter-ticks span:last-child { transform: translateX(-100%); }
-
-.ncc-empty { color: var(--ncc-muted); font-size: 13.5px; padding: 6px 2px; }
-.ncc-tip { position: absolute; z-index: 5; pointer-events: none; padding: 5px 9px; border-radius: 8px; background: #0d2a61; color: #f4f9fe; font-size: 12px; font-weight: 600; white-space: nowrap; box-shadow: 0 6px 18px -6px rgba(10, 33, 80, 0.6); transform: translate(-50%, -100%); }
-
-/* glass needs translucency; where the viewer asked for less, or the browser cannot blur, fall back to near-opaque surfaces */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  :root { --ncc-card: rgba(255, 255, 255, 0.95); }
-}
-@media (prefers-reduced-transparency: reduce) {
-  :root { --ncc-card: rgba(255, 255, 255, 0.97); --ncc-card-strong: #fff; }
-  body#nr-dashboard::before { opacity: 0.35; }
-}
+@media (prefers-reduced-motion: reduce) { .ncc-root * { transition: none !important; } }

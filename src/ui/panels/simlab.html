@@ -1,57 +1,54 @@
 <section class="ncc-panel ncc-lab">
   <header class="ncc-head">
-    <h2 class="ncc-title"><span class="ncc-num">SIM</span>Simulation Lab</h2>
-    <div class="ncc-head-right">
-      <span class="ncc-chip ncc-chip-mono" data-ref="live">waiting for the robot&hellip;</span>
-      <a class="ncc-link" href="#!/0">&lsaquo; Control Center</a>
-    </div>
+    <h2 class="ncc-title">Simulation lab</h2>
+    <span class="ncc-meta" data-ref="live">Waiting for the robot</span>
   </header>
-  <p class="ncc-lab-help">Instructor tools: set the values the <b>simulated</b> sensors report. Temperature, gas and obstacle are <b>held</b> at the value you set (so the robot keeps seeing it, and RESET stays refused until you lower it) until you release them to AUTO. Battery is a one-off set: it then keeps charging or draining naturally. Watch the effect on the <a class="ncc-link" href="#!/0">Control Center</a> tab.</p>
+  <p class="ncc-lab-help">Temperature, gas and obstacle stay at the value you set until you release them. Battery is set once, then charges or drains as usual.</p>
 
   <div class="ncc-lab-grid">
-    <article class="ncc-card" data-sensor="temperature" data-tone="IDLE">
-      <div class="ncc-lab-top"><span class="ncc-label">Temperature</span><span class="ncc-pill" data-ref="pin" data-tone="IDLE">AUTO</span></div>
-      <div class="ncc-big"><span data-ref="val">&ndash;</span><small>&deg;C</small></div>
+    <div class="ncc-stat ncc-lab-card" data-sensor="temperature">
+      <div class="ncc-lab-top"><span class="ncc-label">Temperature</span><span class="ncc-meta" data-ref="pin">Auto</span></div>
+      <div class="ncc-value"><span data-ref="val">n/a</span><span class="ncc-unit">°C</span></div>
       <input type="range" class="ncc-range" min="20" max="80" step="0.5" value="38" data-ref="slider" aria-label="Temperature in degrees Celsius">
       <div class="ncc-lab-presets" role="group" aria-label="Temperature presets">
         <button type="button" data-v="38">Normal 38</button><button type="button" data-v="58">Warning 58</button><button type="button" data-v="70">Critical 70</button>
       </div>
-      <button type="button" class="ncc-lab-release" data-ref="release">Release to AUTO</button>
-    </article>
+      <button type="button" class="ncc-lab-release" data-ref="release">Release to auto</button>
+    </div>
 
-    <article class="ncc-card" data-sensor="gas" data-tone="IDLE">
-      <div class="ncc-lab-top"><span class="ncc-label">Gas concentration</span><span class="ncc-pill" data-ref="pin" data-tone="IDLE">AUTO</span></div>
-      <div class="ncc-big"><span data-ref="val">&ndash;</span></div>
-      <input type="range" class="ncc-range" min="0" max="100" step="1" value="20" data-ref="slider" aria-label="Gas concentration">
+    <div class="ncc-stat ncc-lab-card" data-sensor="gas">
+      <div class="ncc-lab-top"><span class="ncc-label">Gas</span><span class="ncc-meta" data-ref="pin">Auto</span></div>
+      <div class="ncc-value"><span data-ref="val">n/a</span></div>
+      <input type="range" class="ncc-range" min="0" max="100" step="1" value="20" data-ref="slider" aria-label="Gas level">
       <div class="ncc-lab-presets" role="group" aria-label="Gas presets">
         <button type="button" data-v="20">Normal 20</button><button type="button" data-v="55">Warning 55</button><button type="button" data-v="75">Critical 75</button>
       </div>
-      <button type="button" class="ncc-lab-release" data-ref="release">Release to AUTO</button>
-    </article>
+      <button type="button" class="ncc-lab-release" data-ref="release">Release to auto</button>
+    </div>
 
-    <article class="ncc-card" data-sensor="obstacle" data-tone="IDLE">
-      <div class="ncc-lab-top"><span class="ncc-label">Obstacle</span><span class="ncc-pill" data-ref="pin" data-tone="IDLE">AUTO</span></div>
-      <div class="ncc-big"><span data-ref="val">&ndash;</span></div>
+    <div class="ncc-stat ncc-lab-card" data-sensor="obstacle">
+      <div class="ncc-lab-top"><span class="ncc-label">Obstacle</span><span class="ncc-meta" data-ref="pin">Auto</span></div>
+      <div class="ncc-value"><span data-ref="val">n/a</span></div>
+      <div class="ncc-lab-spacer"></div>
       <div class="ncc-lab-presets" role="group" aria-label="Obstacle">
         <button type="button" data-flag="false">Path clear</button><button type="button" data-flag="true">Obstacle ahead</button>
       </div>
-      <button type="button" class="ncc-lab-release" data-ref="release">Release to AUTO</button>
-    </article>
+      <button type="button" class="ncc-lab-release" data-ref="release">Release to auto</button>
+    </div>
 
-    <article class="ncc-card" data-sensor="battery" data-tone="IDLE">
-      <div class="ncc-lab-top"><span class="ncc-label">Battery</span><span class="ncc-pill" data-ref="pin" data-tone="IDLE">LIVE</span></div>
-      <div class="ncc-big"><span data-ref="val">&ndash;</span><small>%</small></div>
+    <div class="ncc-stat ncc-lab-card" data-sensor="battery">
+      <div class="ncc-lab-top"><span class="ncc-label">Battery</span><span class="ncc-meta">Set once</span></div>
+      <div class="ncc-value"><span data-ref="val">n/a</span><span class="ncc-unit">%</span></div>
       <input type="range" class="ncc-range" min="0" max="100" step="1" value="64" data-ref="slider" aria-label="Battery percentage">
       <div class="ncc-lab-presets" role="group" aria-label="Battery presets">
         <button type="button" data-v="64">Normal 64</button><button type="button" data-v="28">Low 28</button><button type="button" data-v="18">Return 18</button>
       </div>
-      <div class="ncc-lab-note">Sets the level once; it then charges / drains by itself.</div>
-    </article>
+    </div>
   </div>
 
   <div class="ncc-lab-actions">
-    <button type="button" data-act="auto" class="ncc-lab-main">Release all sensors to AUTO</button>
-    <label class="ncc-lab-switch"><input type="checkbox" data-ref="hazards"><span>Random hazard events <small data-ref="hazardNote">(off)</small></span></label>
-    <button type="button" data-act="reset" class="ncc-lab-danger">Reset simulation</button>
+    <button type="button" data-act="auto" class="ncc-lab-main">Release all sensors to auto</button>
+    <label class="ncc-lab-switch"><input type="checkbox" data-ref="hazards"><span>Random hazard events <span class="ncc-meta" data-ref="hazardNote">off</span></span></label>
+    <button type="button" data-act="reset" class="ncc-lab-quiet">Reset simulation</button>
   </div>
 </section>

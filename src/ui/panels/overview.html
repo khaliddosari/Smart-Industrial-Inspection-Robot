@@ -1,42 +1,35 @@
 <section class="ncc-panel ncc-ov">
   <header class="ncc-head">
-    <h2 class="ncc-title"><span class="ncc-num">01</span>Robot overview</h2>
-    <div class="ncc-head-right">
-      <span class="ncc-chip" data-ref="link" data-tone="IDLE"><i class="ncc-dot"></i><span data-ref="linkText">Waiting for the robot&hellip;</span></span>
-      <span class="ncc-chip ncc-chip-mono" data-ref="topic" title="MQTT topic namespace of this robot"></span>
-      <a class="ncc-link" href="#!/1" title="Open the Simulation Lab tab (instructor tools)">Simulation Lab &rsaquo;</a>
-    </div>
+    <h2 class="ncc-title">Overview</h2>
+    <span class="ncc-meta" data-ref="link" data-tone="IDLE"><i class="ncc-dot"></i><span data-ref="linkText">Waiting for the robot</span></span>
   </header>
 
   <div class="ncc-ov-grid">
-    <article class="ncc-card" data-ref="stateCard" data-tone="IDLE">
+    <div class="ncc-stat" data-ref="stateBox" data-tone="IDLE">
       <div class="ncc-label">Robot state</div>
-      <div class="ncc-big"><i class="ncc-dot" data-ref="stateDot"></i><span data-ref="state">WAITING</span></div>
-      <div class="ncc-sub" data-ref="reason">&nbsp;</div>
-    </article>
-
-    <article class="ncc-card" data-ref="stationCard" data-tone="IDLE">
+      <div class="ncc-value"><i class="ncc-dot"></i><span data-ref="state">WAITING</span></div>
+      <div class="ncc-sub" data-ref="reason">No state received yet</div>
+    </div>
+    <div class="ncc-stat">
       <div class="ncc-label">Current station</div>
-      <div class="ncc-big"><span data-ref="station">&ndash;</span></div>
-      <div class="ncc-sub" data-ref="area">&nbsp;</div>
-    </article>
-
-    <article class="ncc-card" data-ref="batteryCard" data-tone="IDLE">
-      <div class="ncc-label">Battery level</div>
-      <div class="ncc-big"><span data-ref="battery">&ndash;</span><small>%</small></div>
-      <div class="ncc-meter" data-ref="meter"></div>
-      <div class="ncc-sub" data-ref="batteryNote">&nbsp;</div>
-    </article>
-
-    <article class="ncc-card" data-ref="safetyCard" data-tone="IDLE">
-      <div class="ncc-label">Overall safety status</div>
-      <div class="ncc-big"><span data-ref="safetyEmoji">&#x1F7E2;</span><span data-ref="safety">NORMAL</span></div>
-      <div class="ncc-sub" data-ref="safetyText">&nbsp;</div>
-    </article>
+      <div class="ncc-value" data-ref="station">n/a</div>
+      <div class="ncc-sub" data-ref="area"></div>
+    </div>
+    <div class="ncc-stat" data-ref="batteryBox" data-tone="IDLE">
+      <div class="ncc-label">Battery</div>
+      <div class="ncc-value"><span data-ref="battery">n/a</span><span class="ncc-unit">%</span></div>
+      <div class="ncc-sub" data-ref="batteryNote">No data</div>
+    </div>
+    <div class="ncc-stat" data-ref="safetyBox" data-tone="IDLE">
+      <div class="ncc-label">Safety status</div>
+      <div class="ncc-value"><i class="ncc-dot"></i><span data-ref="safety">Normal</span></div>
+      <div class="ncc-sub" data-ref="safetyText"></div>
+    </div>
   </div>
 
-  <div class="ncc-ov-alert" data-ref="alertStrip" data-tone="NORMAL">
-    <span class="ncc-label">Latest active alert</span>
-    <span class="ncc-ov-alert-line"><span data-ref="alertEmoji">&#x1F7E2;</span><span data-ref="alertLine">No active alerts</span></span>
+  <div class="ncc-ov-alert" data-ref="alertBox" data-tone="NORMAL">
+    <span class="ncc-label">Latest alert</span>
+    <i class="ncc-dot"></i>
+    <span class="ncc-ov-line" data-ref="alertLine">No active alerts</span>
   </div>
 </section>

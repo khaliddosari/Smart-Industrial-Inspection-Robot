@@ -1,73 +1,52 @@
-/* Shell styling for the CLASSIC node-red-dashboard (Angular Material): page wash, toolbar, side menu, group glass, native buttons. */
-/* ---- dashboard shell (classic node-red-dashboard) --------------------------------------------------------------------- */
+/* Classic node-red-dashboard (Angular Material): page, toolbar, side menu, group panels and the four buttons. */
 body#nr-dashboard {
   background: var(--ncc-bg) !important;
-  color: var(--ncc-fg);
+  color: var(--ncc-text);
   font-family: var(--ncc-font);
-  font-size: 15px;
-}
-/* the wash: translucent glass only reads as glass if there is something worth blurring behind it */
-body#nr-dashboard::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(50rem 34rem at 6% -10%, rgba(77, 134, 217, 0.5), transparent 60%),
-    radial-gradient(44rem 32rem at 100% 4%, rgba(76, 170, 215, 0.42), transparent 62%),
-    radial-gradient(46rem 40rem at 88% 96%, rgba(39, 72, 147, 0.3), transparent 62%),
-    radial-gradient(38rem 34rem at 22% 88%, rgba(121, 141, 220, 0.26), transparent 64%);
+  font-size: 14px;
 }
 body#nr-dashboard md-content,
 body#nr-dashboard md-content._md,
 body#nr-dashboard .masonry-container { background: transparent !important; }
-body#nr-dashboard md-content { position: relative; z-index: 1; }
 
 md-toolbar#toolbar {
-  background: linear-gradient(100deg, #0a2150 0%, #0d2a61 48%, #1e4798 100%) !important;
-  box-shadow: 0 8px 28px -14px rgba(10, 33, 80, 0.8);
+  background: #0e0e10 !important;
+  box-shadow: inset 0 -1px 0 var(--ncc-line) !important;
   min-height: 56px !important;
   height: 56px !important;
-  position: relative;
-  z-index: 3;
 }
 md-toolbar#toolbar .md-toolbar-tools { height: 56px !important; }
-md-toolbar#toolbar h1 { font-family: var(--ncc-font); font-size: 19px; font-weight: 700; letter-spacing: 0.02em; color: #f4f9fe; }
+md-toolbar#toolbar h1 { font-family: var(--ncc-font); font-size: 16px; font-weight: 500; color: var(--ncc-text); }
+md-toolbar#toolbar .md-button, md-toolbar#toolbar md-icon { color: var(--ncc-text-2); }
 
-md-sidenav, md-sidenav._md {
-  background: rgba(255, 255, 255, 0.82) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5);
-}
-md-sidenav md-list-item { font-family: var(--ncc-font); color: var(--ncc-primary); }
+md-sidenav, md-sidenav._md { background: #0e0e10 !important; box-shadow: inset -1px 0 0 var(--ncc-line) !important; }
+md-sidenav md-list-item, md-sidenav .md-button { font-family: var(--ncc-font); font-size: 14px; color: var(--ncc-text-2) !important; }
+md-sidenav md-list-item.active, md-sidenav .md-button.active { color: var(--ncc-text) !important; }
 
-/* every dashboard GROUP is one glass panel (the layout engine pads it with px/py and measures it correctly);
-   the templates and buttons inside are plain content on that glass */
+/* each dashboard group is one panel; the templates and buttons inside are content on it */
 body#nr-dashboard .nr-dashboard-cardpanel.ncc-group {
-  background: var(--ncc-card) !important;
+  background: var(--ncc-surface) !important;
   border: 0 !important;
-  border-radius: var(--ncc-radius) !important;
-  box-shadow: 0 0 0 1px var(--ncc-edge), var(--ncc-shadow) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5);
+  border-radius: 12px !important;
+  box-shadow: 0 0 0 1px var(--ncc-line) !important;
 }
 body#nr-dashboard .nr-dashboard-cardpanel:not(.ncc-group) { background: transparent !important; box-shadow: none !important; border: 0 !important; }
 body#nr-dashboard md-card.nr-dashboard-template { background: transparent !important; box-shadow: none !important; margin: 0 !important; border: 0 !important; }
 body#nr-dashboard .nr-dashboard-cardcontainer { padding: 0 !important; }
 
-/* operator buttons: native dashboard buttons, restyled */
+/* operator buttons are native dashboard buttons, two per row */
 body#nr-dashboard md-card.nr-dashboard-button { background: transparent !important; box-shadow: none !important; margin: 0 !important; border: 0 !important; }
-body#nr-dashboard md-card.nr-dashboard-button .md-button, body#nr-dashboard md-card.nr-dashboard-button button {
-  height: 100% !important; min-height: 52px; width: 100%; margin: 0 !important;
-  border-radius: 14px !important;
-  font-family: var(--ncc-font); font-weight: 700; font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase;
-  box-shadow: 0 1px 2px rgba(14, 38, 84, 0.12), 0 10px 22px -12px rgba(14, 38, 84, 0.55) !important;
-  transition: transform 0.12s ease, filter 0.12s ease;
+body#nr-dashboard md-card.nr-dashboard-button .md-button,
+body#nr-dashboard md-card.nr-dashboard-button button {
+  height: 48px !important; min-height: 48px; width: 100%; margin: 4px 0 !important; padding: 0 12px;
+  border-radius: 8px !important;
+  font-family: var(--ncc-font); font-size: 13px; font-weight: 500; letter-spacing: 0; line-height: 48px; text-transform: none;
+  box-shadow: inset 0 0 0 1px var(--ncc-line) !important;
+  transition: filter 0.15s var(--ncc-ease), transform 0.1s var(--ncc-ease);
 }
-body#nr-dashboard md-card.nr-dashboard-button button:hover { filter: brightness(1.06); }
-body#nr-dashboard md-card.nr-dashboard-button button:active { transform: translateY(1px); }
-body#nr-dashboard md-card.nr-dashboard-button button:focus-visible { outline: 3px solid var(--ncc-ring); outline-offset: 2px; }
-body#nr-dashboard md-card.nr-dashboard-button i.fa { margin-right: 8px; }
-/* the buttons sit inside the group's glass with the same 18px inset as the panels; they are laid out two per row (GO | STOP, HOME | RESET) */
-body#nr-dashboard md-card.nr-dashboard-button.ncc-btn-go, body#nr-dashboard md-card.nr-dashboard-button.ncc-btn-home { padding: 0 4px 0 18px !important; }
-body#nr-dashboard md-card.nr-dashboard-button.ncc-btn-stop, body#nr-dashboard md-card.nr-dashboard-button.ncc-btn-reset { padding: 0 18px 0 4px !important; }
-
+body#nr-dashboard md-card.nr-dashboard-button button:hover { filter: brightness(1.2); }
+body#nr-dashboard md-card.nr-dashboard-button.ncc-btn-go button:hover { filter: brightness(0.9); }
+body#nr-dashboard md-card.nr-dashboard-button button:active { transform: scale(0.98); }
+body#nr-dashboard md-card.nr-dashboard-button button:focus-visible { outline: 2px solid var(--ncc-accent); outline-offset: 2px; }
+body#nr-dashboard md-card.nr-dashboard-button.ncc-btn-go, body#nr-dashboard md-card.nr-dashboard-button.ncc-btn-home { padding: 0 0 0 20px !important; }
+body#nr-dashboard md-card.nr-dashboard-button.ncc-btn-stop, body#nr-dashboard md-card.nr-dashboard-button.ncc-btn-reset { padding: 0 20px 0 0 !important; }

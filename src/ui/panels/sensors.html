@@ -1,37 +1,28 @@
 <section class="ncc-panel ncc-sens">
   <header class="ncc-head">
-    <h2 class="ncc-title"><span class="ncc-num">02</span>Sensor monitoring</h2>
-    <div class="ncc-head-right">
-      <span class="ncc-chip ncc-chip-mono" data-ref="updated">no data yet</span>
-    </div>
+    <h2 class="ncc-title">Sensors</h2>
+    <span class="ncc-meta" data-ref="updated">No data yet</span>
   </header>
-  <div class="ncc-tiles">
-    <article class="ncc-card ncc-tile" data-sensor="temperature" data-tone="IDLE">
-      <div class="ncc-tile-top"><span class="ncc-label" data-ref="title">Temperature</span><span class="ncc-pill" data-ref="pill" data-tone="IDLE"><span class="ncc-emoji" data-ref="emoji">&#x26AA;</span><span data-ref="status">NO DATA</span></span></div>
-      <div class="ncc-big"><span data-ref="value">&ndash;</span><small data-ref="unit">&deg;C</small></div>
-      <div class="ncc-meter" data-ref="meter"></div><div class="ncc-meter-ticks" data-ref="ticks"></div>
-      <div class="ncc-spark" data-ref="spark"></div>
-      <div class="ncc-rule" data-ref="rule">&nbsp;</div>
-    </article>
-    <article class="ncc-card ncc-tile" data-sensor="gas" data-tone="IDLE">
-      <div class="ncc-tile-top"><span class="ncc-label" data-ref="title">Gas concentration</span><span class="ncc-pill" data-ref="pill" data-tone="IDLE"><span class="ncc-emoji" data-ref="emoji">&#x26AA;</span><span data-ref="status">NO DATA</span></span></div>
-      <div class="ncc-big"><span data-ref="value">&ndash;</span><small data-ref="unit"></small></div>
-      <div class="ncc-meter" data-ref="meter"></div><div class="ncc-meter-ticks" data-ref="ticks"></div>
-      <div class="ncc-spark" data-ref="spark"></div>
-      <div class="ncc-rule" data-ref="rule">&nbsp;</div>
-    </article>
-    <article class="ncc-card ncc-tile" data-sensor="obstacle" data-tone="IDLE">
-      <div class="ncc-tile-top"><span class="ncc-label" data-ref="title">Obstacle</span><span class="ncc-pill" data-ref="pill" data-tone="IDLE"><span class="ncc-emoji" data-ref="emoji">&#x26AA;</span><span data-ref="status">NO DATA</span></span></div>
-      <div class="ncc-big ncc-flag"><svg class="ncc-flag-icon" viewBox="0 0 32 32" aria-hidden="true"><path data-ref="flagIcon" d="M4 26h24M7 26V14l9-8 9 8v12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-ref="value">&ndash;</span></div>
-      <div class="ncc-flag-note" data-ref="note">&nbsp;</div>
-      <div class="ncc-rule" data-ref="rule">&nbsp;</div>
-    </article>
-    <article class="ncc-card ncc-tile" data-sensor="battery" data-tone="IDLE">
-      <div class="ncc-tile-top"><span class="ncc-label" data-ref="title">Battery</span><span class="ncc-pill" data-ref="pill" data-tone="IDLE"><span class="ncc-emoji" data-ref="emoji">&#x26AA;</span><span data-ref="status">NO DATA</span></span></div>
-      <div class="ncc-big"><span data-ref="value">&ndash;</span><small data-ref="unit">%</small></div>
-      <div class="ncc-meter" data-ref="meter"></div><div class="ncc-meter-ticks" data-ref="ticks"></div>
-      <div class="ncc-spark" data-ref="spark"></div>
-      <div class="ncc-rule" data-ref="rule">&nbsp;</div>
-    </article>
+  <div class="ncc-sens-grid">
+    <div class="ncc-stat" data-sensor="temperature" data-tone="IDLE">
+      <div class="ncc-label">Temperature</div>
+      <div class="ncc-value"><span data-ref="value">n/a</span><span class="ncc-unit" data-ref="unit">°C</span></div>
+      <div class="ncc-sub"><i class="ncc-dot"></i><span data-ref="status">No data</span></div>
+    </div>
+    <div class="ncc-stat" data-sensor="gas" data-tone="IDLE">
+      <div class="ncc-label">Gas</div>
+      <div class="ncc-value"><span data-ref="value">n/a</span><span class="ncc-unit" data-ref="unit"></span></div>
+      <div class="ncc-sub"><i class="ncc-dot"></i><span data-ref="status">No data</span></div>
+    </div>
+    <div class="ncc-stat" data-sensor="obstacle" data-tone="IDLE">
+      <div class="ncc-label">Obstacle</div>
+      <div class="ncc-value"><span data-ref="value">n/a</span></div>
+      <div class="ncc-sub"><i class="ncc-dot"></i><span data-ref="status">No data</span></div>
+    </div>
+    <div class="ncc-stat" data-sensor="battery" data-tone="IDLE">
+      <div class="ncc-label">Battery</div>
+      <div class="ncc-value"><span data-ref="value">n/a</span><span class="ncc-unit" data-ref="unit">%</span></div>
+      <div class="ncc-sub"><i class="ncc-dot"></i><span data-ref="status">No data</span></div>
+    </div>
   </div>
 </section>

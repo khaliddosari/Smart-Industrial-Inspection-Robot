@@ -1,9 +1,8 @@
 'use strict';
 /**
- * Dashboard adapter for Dashboard 2.0 (@flowfuse/node-red-dashboard: ui-base / ui-page / ui-group / ui-template ... nodes).
- * Same panel contract as the classic adapter (init(root, send) / render(root, view)), so every panel is written once.
- * A panel becomes a Vue single-file component whose markup is marked v-pre (Vue must not touch it) and whose script drives the
- * DOM exactly like in the classic dashboard. All CSS goes into one "CSS (All Pages)" template.
+ * Adapter for Dashboard 2.0 (@flowfuse/node-red-dashboard: ui-base, ui-page, ui-group, ui-template nodes).
+ * Same panel contract as the classic adapter, so every panel is written once. A panel becomes a Vue component whose markup
+ * is v-pre (Vue leaves it alone) and whose script drives the DOM. All CSS goes into one "CSS (All Pages)" template.
  */
 const { makeId } = require('../lib/flow-builder');
 
@@ -19,9 +18,9 @@ function createDashboard2(flow, { title, theme }) {
     showDisconnectNotification: true, allowInstall: false
   });
   const themeNode = flow.add({
-    id: makeId('d2:theme'), type: 'ui-theme', name: 'Navy glass',
-    colors: { surface: '#ffffff', primary: '#1e4798', bgPage: theme.page, groupBg: '#ffffff', groupOutline: '#cbd5e1' },
-    sizes: { density: 'default', pagePadding: '12px', groupGap: '12px', groupBorderRadius: '16px', widgetGap: '12px' }
+    id: makeId('d2:theme'), type: 'ui-theme', name: 'Graphite',
+    colors: { surface: '#18181b', primary: '#6e9bff', bgPage: theme.page, groupBg: '#18181b', groupOutline: '#26262a' },
+    sizes: { density: 'default', pagePadding: '16px', groupGap: '16px', groupBorderRadius: '12px', widgetGap: '12px' }
   });
 
   const pages = {};
@@ -29,13 +28,13 @@ function createDashboard2(flow, { title, theme }) {
   let pageOrder = 0;
   const groupOrder = {};
 
-  function tab(key, name, icon) {
+  function tab(key, name) {
     pageOrder += 1;
     pages[key] = flow.add({
       id: makeId(`d2:page:${key}`), type: 'ui-page', name, ui: base.id,
       path: key === 'control' ? '/control-center' : '/simulation-lab', icon: key === 'control' ? 'robot-industrial' : 'tune',
       layout: 'grid', theme: themeNode.id,
-      // responsive columns: 3 / 6 / 9 / 12 columns as the window widens (px = minimum window width)
+      // columns as the window widens (px is the minimum window width)
       breakpoints: [
         { name: 'Default', px: 0, cols: 3 },
         { name: 'Tablet', px: 576, cols: 6 },
@@ -44,7 +43,6 @@ function createDashboard2(flow, { title, theme }) {
       ],
       order: pageOrder, className: '', visible: 'true', disabled: 'false'
     });
-    void icon;
     return pages[key];
   }
 
@@ -71,6 +69,7 @@ function createDashboard2(flow, { title, theme }) {
       '    var self = this;',
       '    var root = this.$el;',
       '    var send = function (payload) { self.send({ payload: payload, topic: "' + panel.key + '" }); };',
+      '    var init, render; // keeps a panel without init() from picking up a global of that name',
       panel.runtime,
       panel.script,
       '    this.nccRoot = root;',
@@ -95,7 +94,7 @@ function createDashboard2(flow, { title, theme }) {
     });
   }
 
-  /** CSS (All Pages): theme + shell + every panel's CSS */
+  /** CSS (All Pages): theme, shell and every panel's CSS */
   function globalStyle(flowTab, _groupKey, css, { x, y }) {
     assertNoInterpolation(css, 'global css');
     return flow.add({
@@ -108,10 +107,9 @@ function createDashboard2(flow, { title, theme }) {
   function button(flowTab, groupKey, def, { x, y }) {
     return flow.add({
       id: makeId(`d2:button:${def.key}`), type: 'ui-button', z: flowTab.id, group: groups[groupKey].id, name: def.name,
-      // NOTE: no separate icon element. In Dashboard 2.0 a click only emits when the pointer is inside the box of the element that
-      // received it; with an icon next to the label, the exact centre of the button is the gap between them and the click is
-      // silently dropped. Putting the symbol inside the label text keeps the whole button clickable.
-      label: `${def.symbol}&nbsp; ${def.label}`, order: def.order, width: String(def.width), height: String(def.height || 1), emulateClick: false,
+      // No icon in the button: Dashboard 2.0 only emits a click when the pointer is inside the element that received it,
+      // so with an icon beside the label the exact centre of the button would be a dead spot.
+      label: def.label, order: def.order, width: String(def.width), height: String(def.height || 1), emulateClick: false,
       tooltip: def.tooltip || '', color: '', bgcolor: '', className: `ncc-btn ncc-btn-${def.key}`, icon: '', iconPosition: 'left',
       payload: def.payload, payloadType: 'str', topic: 'control', topicType: 'str', buttonColor: def.bgcolor, textColor: def.color, iconColor: def.color,
       enableClick: true, enablePointerdown: false, pointerdownPayload: '', pointerdownPayloadType: 'str',

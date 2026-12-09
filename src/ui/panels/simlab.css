@@ -1,23 +1,19 @@
-.ncc-lab-help { margin: 0 0 20px; font-size: 13.5px; color: var(--ncc-muted); max-width: 96ch; }
-.ncc-lab-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-.ncc-lab-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.ncc-lab .ncc-big { font-size: 32px; margin-bottom: 8px; }
-.ncc-range { width: 100%; margin: 6px 0 4px; accent-color: #1e4798; height: 28px; cursor: pointer; }
-.ncc-lab-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
-.ncc-lab button { font-family: var(--ncc-font); cursor: pointer; }
-.ncc-lab-presets button, .ncc-lab-release { padding: 5px 11px; min-height: 30px; border-radius: 999px; border: 0; font-size: 12.5px; font-weight: 600; color: var(--ncc-primary); background: rgba(207, 228, 252, 0.9); box-shadow: inset 0 0 0 1px var(--ncc-hair); }
-.ncc-lab-presets button:hover, .ncc-lab-release:hover { background: #b9d6f8; }
-.ncc-lab-presets button[aria-pressed="true"] { background: var(--ncc-primary); color: #f4f9fe; }
-.ncc-lab-release { background: transparent; box-shadow: inset 0 0 0 1px var(--ncc-border); }
-.ncc-lab button:focus-visible, .ncc-range:focus-visible, .ncc-lab-switch input:focus-visible { outline: 3px solid var(--ncc-ring); outline-offset: 2px; }
-.ncc-lab-note { font-size: 12px; color: var(--ncc-muted); margin-top: 6px; }
-.ncc-lab-actions { display: flex; align-items: center; gap: 14px 22px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--ncc-hair); }
-.ncc-lab-main { padding: 9px 16px; min-height: 40px; border: 0; border-radius: 12px; font-size: 14px; font-weight: 700; color: #f4f9fe; background: var(--ncc-primary); }
-.ncc-lab-main:hover { background: #1e4798; }
-.ncc-lab-danger { padding: 9px 16px; min-height: 40px; border-radius: 12px; border: 0; font-size: 14px; font-weight: 700; color: var(--ncc-crit-ink); background: var(--ncc-crit-bg); box-shadow: inset 0 0 0 1px var(--ncc-crit-line); }
-.ncc-lab-danger:hover { background: rgba(220, 60, 61, 0.22); }
-.ncc-lab-switch { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; cursor: pointer; }
-.ncc-lab-switch input { width: 18px; height: 18px; accent-color: #1e4798; }
-.ncc-lab-switch small { font-weight: 500; color: var(--ncc-muted); }
+.ncc-lab-help { margin: 0 0 24px; font-size: 13px; line-height: 20px; color: var(--ncc-text-2); max-width: 72ch; }
+.ncc-lab-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.ncc-lab-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 16px; }
+.ncc-lab-spacer { height: 28px; margin: 4px 0; }
+.ncc-range { display: block; width: 100%; height: 28px; margin: 4px 0; accent-color: var(--ncc-accent); cursor: pointer; }
+.ncc-lab-presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.ncc-lab button { cursor: pointer; font-size: 13px; line-height: 20px; color: var(--ncc-text); }
+.ncc-lab-presets button, .ncc-lab-release, .ncc-lab-quiet { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--ncc-raised); box-shadow: inset 0 0 0 1px var(--ncc-line); transition: background-color 0.15s var(--ncc-ease); }
+.ncc-lab-presets button:hover, .ncc-lab-release:hover, .ncc-lab-quiet:hover { background: #29292e; }
+.ncc-lab-presets button[aria-pressed="true"] { background: var(--ncc-text); color: #111113; }
+.ncc-lab-release { background: transparent; color: var(--ncc-text-2); }
+.ncc-lab-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 24px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--ncc-line); }
+.ncc-lab-main { height: 40px; padding: 0 16px; border: 0; border-radius: 8px; font-weight: 500; background: var(--ncc-text); color: #111113 !important; transition: background-color 0.15s var(--ncc-ease); }
+.ncc-lab-main:hover { background: #ffffff; }
+.ncc-lab-switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
+.ncc-lab-switch input { width: 16px; height: 16px; accent-color: var(--ncc-accent); }
+.ncc-lab-switch .ncc-meta { margin-left: 4px; }
 @media (max-width: 1100px) { .ncc-lab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .ncc-lab-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { .ncc-lab-grid { grid-template-columns: 1fr; } }

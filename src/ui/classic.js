@@ -1,15 +1,13 @@
 'use strict';
 /**
- * Dashboard adapter for the classic `node-red-dashboard` (ui_* nodes, AngularJS).
- * It turns flavour-neutral panel definitions into classic ui_template / ui_button / ui_toast nodes.
- *
- * Panel contract (identical for Dashboard 2.0, see dashboard2.js): the panel's script defines
+ * Adapter for the classic node-red-dashboard (ui_* nodes, AngularJS): turns the panel definitions into ui_template,
+ * ui_button and ui_toast nodes. Dashboard 2.0 has the same contract (dashboard2.js). A panel script defines
  *     function init(root, send) { ... }      optional, called once; send(payload) posts a message out of the node
  *     function render(root, view) { ... }    called for every message; view = msg.payload
  */
 const { makeId } = require('../lib/flow-builder');
 
-const FONT = '"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif';
+const FONT = 'system-ui,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif';
 
 function assertNoInterpolation(text, what) {
   // Angular would try to evaluate {{ ... }} in templates, so panel sources must not contain it.
@@ -21,27 +19,27 @@ function createClassic(flow, { title, theme }) {
     id: makeId('ui:base'), type: 'ui_base',
     theme: {
       name: 'theme-custom',
-      lightTheme: { default: '#1c2a6b', baseColor: '#1c2a6b', baseFont: FONT, edited: true, reset: false },
+      lightTheme: { default: '#6e9bff', baseColor: '#6e9bff', baseFont: FONT, edited: true, reset: false },
       darkTheme: { default: '#097479', baseColor: '#097479', baseFont: FONT, edited: false },
-      customTheme: { name: 'Navy glass', default: '#1c2a6b', baseColor: '#1c2a6b', baseFont: FONT },
+      customTheme: { name: 'Graphite', default: '#6e9bff', baseColor: '#6e9bff', baseFont: FONT },
       themeState: {
-        'base-color': { default: '#1c2a6b', value: '#1c2a6b', edited: true },
+        'base-color': { default: '#6e9bff', value: '#6e9bff', edited: true },
         'page-titlebar-backgroundColor': { value: theme.titlebar, edited: true },
         'page-backgroundColor': { value: theme.page, edited: true },
-        'page-sidebar-backgroundColor': { value: '#f4f7fd', edited: true },
+        'page-sidebar-backgroundColor': { value: theme.titlebar, edited: true },
         'group-textColor': { value: theme.groupText, edited: true },
         'group-borderColor': { value: 'rgba(0,0,0,0)', edited: true },
         'group-backgroundColor': { value: 'rgba(0,0,0,0)', edited: true },
-        'widget-textColor': { value: '#101a3a', edited: true },
-        'widget-backgroundColor': { value: '#1c2a6b', edited: true },
+        'widget-textColor': { value: '#ececee', edited: true },
+        'widget-backgroundColor': { value: '#6e9bff', edited: true },
         'widget-borderColor': { value: 'rgba(0,0,0,0)', edited: true },
         'base-font': { value: FONT }
       },
-      angularTheme: { primary: 'indigo', accents: 'blue', warn: 'red', background: 'grey', palette: 'light' }
+      angularTheme: { primary: 'indigo', accents: 'blue', warn: 'red', background: 'grey', palette: 'dark' }
     },
     site: {
       name: title, hideToolbar: 'false', allowSwipe: 'false', lockMenu: 'false', allowTempTheme: 'false', dateFormat: 'DD/MM/YYYY',
-      sizes: { sx: theme.sx, sy: theme.sy, gx: 8, gy: 12, cx: 8, cy: 10, px: 0, py: 0 }
+      sizes: { sx: theme.sx, sy: theme.sy, gx: 16, gy: 16, cx: 16, cy: 8, px: 0, py: 0 } // gx equals cx so half-width groups line up with full-width ones
     }
   });
 
@@ -77,6 +75,7 @@ function createClassic(flow, { title, theme }) {
       '(function (scope) {',
       `  var rootId = 'ncc-${panel.key}-' + scope.$id;`,
       '  function getRoot() { return document.getElementById(rootId); }',
+      '  var init, render; // keeps a panel without init() from picking up a global of that name',
       panel.runtime,
       panel.script,
       '  var ready = false;',
@@ -107,7 +106,7 @@ function createClassic(flow, { title, theme }) {
     });
   }
 
-  /** a template with templateScope "global" that carries the dashboard-wide stylesheet */
+  /** a template with templateScope "global" that holds the dashboard-wide stylesheet */
   function globalStyle(flowTab, groupKey, css, { x, y }) {
     assertNoInterpolation(css, 'global css');
     return flow.add({
@@ -121,9 +120,9 @@ function createClassic(flow, { title, theme }) {
   function button(flowTab, groupKey, def, { x, y }) {
     return flow.add({
       id: makeId(`ui:button:${def.key}`), type: 'ui_button', z: flowTab.id, name: def.name, group: groups[groupKey].id,
-      order: def.order, width: String(def.width), height: String(def.height || 3), passthru: false, label: def.label,
+      order: def.order, width: String(def.width), height: String(def.height || 4), passthru: false, label: def.label,
       tooltip: def.tooltip || '', color: def.color, bgcolor: def.bgcolor, className: `ncc-btn ncc-btn-${def.key}`,
-      icon: def.icon, payload: def.payload, payloadType: 'str', topic: 'control', topicType: 'str', x, y, wires: [[]]
+      icon: '', payload: def.payload, payloadType: 'str', topic: 'control', topicType: 'str', x, y, wires: [[]]
     });
   }
 
