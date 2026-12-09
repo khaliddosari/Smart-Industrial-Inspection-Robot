@@ -1,0 +1,9 @@
+# Same line endings on every machine (Windows, macOS, Linux, Vercel): text files are stored and checked out with LF.
+# Without this, a default Windows checkout rewrites files to CRLF, and the test that compares the committed MQTT.js bundle
+# byte for byte with the installed one fails (and the built site differs from the one Vercel builds).
+* text=auto eol=lf
+
+# Never rewritten
+*.png binary
+*.docx binary
+web/vendor/mqtt.min.js -text
