@@ -1,0 +1,5 @@
+.ncc-ophead-box { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px 6px; }
+.ncc-ophead-status { display: flex; align-items: center; gap: 9px; min-width: 0; height: 28px; }
+.ncc-ophead-status .ncc-label { flex: none; }
+.ncc-ophead-box .ncc-pill { min-width: 0; max-width: 100%; flex: 0 1 auto; }
+.ncc-ophead-box .ncc-pill > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -1,0 +1,56 @@
+/* Shell styling for Dashboard 2.0 (@flowfuse/node-red-dashboard, Vue + Vuetify): page wash, app bar, group glass, native buttons. */
+html, body { background: var(--ncc-bg) !important; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(50rem 34rem at 6% -10%, rgba(77, 134, 217, 0.5), transparent 60%),
+    radial-gradient(44rem 32rem at 100% 4%, rgba(76, 170, 215, 0.42), transparent 62%),
+    radial-gradient(46rem 40rem at 88% 96%, rgba(39, 72, 147, 0.3), transparent 62%),
+    radial-gradient(38rem 34rem at 22% 88%, rgba(121, 141, 220, 0.26), transparent 64%);
+}
+.v-application, .v-application__wrap, .v-main, .nrdb-ui-page { background: transparent !important; font-family: var(--ncc-font) !important; color: var(--ncc-fg); }
+@media (prefers-reduced-transparency: reduce) { body::before { opacity: 0.35; } }
+
+/* app bar */
+.v-app-bar.v-toolbar, header.v-app-bar {
+  background: linear-gradient(100deg, #0a2150 0%, #0d2a61 48%, #1e4798 100%) !important;
+  color: #f4f9fe !important;
+  box-shadow: 0 8px 28px -14px rgba(10, 33, 80, 0.8) !important;
+  border: 0 !important;
+}
+.v-app-bar .v-toolbar-title, .v-app-bar .v-toolbar-title__placeholder { font-family: var(--ncc-font); font-size: 19px; font-weight: 700; letter-spacing: 0.02em; color: #f4f9fe; }
+.v-app-bar .v-btn, .v-app-bar .v-icon { color: #f4f9fe !important; }
+.v-navigation-drawer { background: rgba(255, 255, 255, 0.88) !important; -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); }
+
+/* the grid: 12 columns on desktop, groups sit side by side */
+.nrdb-layout--grid { gap: 12px !important; padding: 12px !important; align-items: start; }
+
+/* every group is one glass panel; the panels and buttons inside are content on that glass */
+.nrdb-ui-group.ncc-group { background: transparent !important; box-shadow: none !important; border: 0 !important; }
+.nrdb-ui-group.ncc-group > .v-card {
+  background: var(--ncc-card) !important;
+  border: 0 !important;
+  border-radius: var(--ncc-radius) !important;
+  box-shadow: 0 0 0 1px var(--ncc-edge), var(--ncc-shadow) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5);
+}
+.nrdb-ui-group.ncc-group .v-card-text { padding: 0 !important; }
+.nrdb-ui-group.ncc-group .nrdb-layout-group--grid { gap: 0 !important; }
+.nrdb-ui-group.ncc-group .nrdb-ui-widget { min-width: 0; }
+
+/* operator buttons (native ui-button widgets): inset to line up with the panel padding, two per row */
+.ncc-group-ops .nrdb-ui-button { padding: 0 0 10px 0; }
+.ncc-group-ops .nrdb-ui-button.ncc-btn-go, .ncc-group-ops .nrdb-ui-button.ncc-btn-home { padding-left: 18px; padding-right: 4px; }
+.ncc-group-ops .nrdb-ui-button.ncc-btn-stop, .ncc-group-ops .nrdb-ui-button.ncc-btn-reset { padding-left: 4px; padding-right: 18px; }
+.ncc-group-ops .nrdb-ui-button .v-btn {
+  width: 100%; height: 56px !important; min-height: 56px;
+  border-radius: 14px !important;
+  font-family: var(--ncc-font); font-weight: 700; font-size: 15px; letter-spacing: 0.04em; text-transform: uppercase;
+  box-shadow: 0 1px 2px rgba(14, 38, 84, 0.12), 0 10px 22px -12px rgba(14, 38, 84, 0.55) !important;
+}
+.ncc-group-ops .nrdb-ui-button .v-btn:focus-visible { outline: 3px solid var(--ncc-ring); outline-offset: 2px; }
+@media (max-width: 767px) { .ncc-group-ops .nrdb-ui-button { padding-left: 18px !important; padding-right: 18px !important; } }

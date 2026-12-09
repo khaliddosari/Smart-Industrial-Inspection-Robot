@@ -1,0 +1,27 @@
+<section class="ncc-panel ncc-al">
+  <header class="ncc-head">
+    <h2 class="ncc-title"><span class="ncc-num">05</span>Alert panel</h2>
+    <div class="ncc-head-right">
+      <span class="ncc-chip" data-ref="count" data-tone="NORMAL"><i class="ncc-dot"></i><span data-ref="countText">No active alerts</span></span>
+    </div>
+  </header>
+
+  <article class="ncc-card ncc-al-main" data-ref="main" data-tone="NORMAL">
+    <div class="ncc-al-top">
+      <span class="ncc-label">Most recent alert</span>
+      <time class="ncc-al-time" data-ref="time"></time>
+    </div>
+    <div class="ncc-al-title"><span class="ncc-al-emoji" data-ref="emoji">&#x1F7E2;</span><span data-ref="title">No alerts yet. All systems normal.</span></div>
+    <dl class="ncc-al-facts" data-ref="facts">
+      <div><dt>Alert type</dt><dd data-ref="fType">&ndash;</dd></div>
+      <div><dt>Severity</dt><dd data-ref="fSeverity">&ndash;</dd></div>
+      <div><dt>Station / location</dt><dd data-ref="fStation">&ndash;</dd></div>
+      <div><dt>Sensor reading</dt><dd data-ref="fReading">&ndash;</dd></div>
+      <div><dt>Robot state</dt><dd data-ref="fState">&ndash;</dd></div>
+    </dl>
+    <p class="ncc-al-msg ncc-al-placeholder" data-ref="msg">When something happens it appears here as one line: SEVERITY &mdash; what &mdash; station &mdash; sensor reading &mdash; robot state.</p>
+  </article>
+
+  <h3 class="ncc-al-h3">Recent alerts</h3>
+  <div class="ncc-al-box"><ol class="ncc-al-list" data-ref="list"></ol></div>
+</section>

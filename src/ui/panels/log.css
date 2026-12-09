@@ -1,0 +1,9 @@
+.ncc-table-wrap { overflow-x: auto; border-radius: 12px; background: var(--ncc-card-strong); box-shadow: 0 0 0 1px var(--ncc-edge); }
+.ncc-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ncc-table th { text-align: left; padding: 8px 10px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ncc-muted); border-bottom: 1px solid var(--ncc-border); white-space: nowrap; }
+.ncc-table td { padding: 6px 10px; border-top: 1px solid var(--ncc-hair); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ncc-table tbody tr:first-child td { border-top: 0; }
+.ncc-table .num { text-align: right; }
+.ncc-table td.lv-WARNING { color: var(--ncc-warn-ink); font-weight: 700; background: var(--ncc-warn-bg); }
+.ncc-table td.lv-CRITICAL { color: var(--ncc-crit-ink); font-weight: 700; background: var(--ncc-crit-bg); }
+.ncc-table td.ncc-empty { text-align: center; padding: 16px; white-space: normal; }

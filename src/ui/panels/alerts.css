@@ -1,0 +1,18 @@
+.ncc-al-main { padding: 13px 15px 14px; }
+.ncc-al-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+.ncc-al-time { font-size: 12px; color: var(--ncc-muted); font-variant-numeric: tabular-nums; }
+.ncc-al-title { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-size: 20px; font-weight: 700; line-height: 1.2; color: var(--tone-ink, var(--ncc-fg)); height: 26px; overflow: hidden; white-space: nowrap; }
+.ncc-al-title > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.ncc-al-emoji { font-size: 18px; flex: none; }
+.ncc-al-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; margin: 12px 0 0; height: 82px; overflow: hidden; align-content: start; }
+.ncc-al-facts dt { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ncc-muted); }
+.ncc-al-facts dd { margin: 1px 0 0; font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ncc-al-msg { margin: 12px 0 0; padding: 9px 12px; height: 4.3em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; border-radius: 10px; background: rgba(255, 255, 255, 0.7); box-shadow: inset 0 0 0 1px var(--ncc-hair); font-size: 13.5px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.ncc-al-msg.ncc-al-placeholder { font-weight: 500; font-style: italic; color: var(--ncc-muted); background: transparent; box-shadow: none; }
+.ncc-al-h3 { margin: 16px 0 6px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ncc-muted); }
+.ncc-al-box { height: 188px; overflow-y: auto; border-radius: 10px; }
+.ncc-al-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.ncc-al-list li { display: grid; grid-template-columns: 64px 18px minmax(0, 1fr); gap: 8px; align-items: baseline; padding: 6px 4px; border-top: 1px solid var(--ncc-hair); font-size: 13px; }
+.ncc-al-list li:first-child { border-top: 0; }
+.ncc-al-list li time { color: var(--ncc-muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+.ncc-al-list li .ncc-al-row { overflow-wrap: anywhere; }
