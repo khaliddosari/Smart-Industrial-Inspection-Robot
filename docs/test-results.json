@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-09T18:03:55.165Z",
+  "node": "v24.14.0",
+  "versions": {
+    "node-red": "5.0.10",
+    "node-red-dashboard": "3.6.6",
+    "@flowfuse/node-red-dashboard": "1.39.0"
+  },
+  "suites": [
+    {
+      "id": "unit",
+      "title": "Unit tests (robot logic, control-center logic, flow structure)",
+      "tests": 121,
+      "pass": 121,
+      "fail": 0,
+      "seconds": 0.2
+    },
+    {
+      "id": "web-engine",
+      "title": "Browser edition: the flow runtime runs the real flow (virtual clock); the site builds from a clean checkout",
+      "tests": 18,
+      "pass": 18,
+      "fail": 0,
+      "seconds": 0.3
+    },
+    {
+      "id": "web-site",
+      "title": "Browser edition: the site in a real browser (in-page broker, real MQTT over WebSocket, broker unreachable)",
+      "tests": 18,
+      "pass": 18,
+      "fail": 0,
+      "seconds": 15.7
+    },
+    {
+      "id": "integration-classic",
+      "title": "Integration over MQTT: real Node-RED + broker (classic dashboard flow)",
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "seconds": 17.2
+    },
+    {
+      "id": "integration-v2",
+      "title": "Integration over MQTT: real Node-RED + broker (Dashboard 2.0 flow)",
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "seconds": 17.1
+    },
+    {
+      "id": "ui-classic",
+      "title": "UI tests in a real browser (classic dashboard)",
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "seconds": 11.4
+    },
+    {
+      "id": "ui-v2",
+      "title": "UI tests in a real browser (Dashboard 2.0)",
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "seconds": 11.6
+    }
+  ],
+  "mutation": {
+    "id": "mutation",
+    "title": "Mutation check: deliberate breakages of the safety rules",
+    "killed": 29,
+    "total": 29,
+    "survived": 0,
+    "seconds": 5.3
+  },
+  "totalTests": 215,
+  "totalFailed": 0
+}
