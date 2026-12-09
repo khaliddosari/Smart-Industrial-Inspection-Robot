@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * Starts the project: builds the flow, installs it as the flow of the bundled Node-RED instance, and runs Node-RED.
+ * Builds the flow, installs it in the bundled Node-RED and starts Node-RED.
  *
- *   npm start                       public broker (broker.emqx.io), classic dashboard    -> http://localhost:1880  and  /ui
- *   npm run start:local             local broker started for you (no internet needed)
- *   node tools/start.js --dashboard v2          Dashboard 2.0 variant                    -> /dashboard
- *   node tools/start.js --suffix g07 --port 1881        use another topic suffix (industrial/robot01_g07/...)
+ *   npm start                                   public broker, classic dashboard at http://localhost:1880/ui
+ *   npm start -- --local                        starts a local broker too, so no internet is needed
+ *   npm start -- --dashboard v2                 Dashboard 2.0, at /dashboard
+ *   npm start -- --suffix g07 --port 1881       another topic suffix and editor port
  */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -23,7 +23,7 @@ const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name)
   const flavor = value('--dashboard', 'classic');
   const suffix = value('--suffix', undefined);
   const uiPort = Number(value('--port', 1880));
-  const mqttPort = local ? 1883 : 1883;
+  const mqttPort = 1883;
   const host = local ? 'localhost' : value('--broker', 'broker.emqx.io');
 
   let broker = null;

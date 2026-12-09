@@ -9,23 +9,14 @@
   },
   "scripts": {
     "start": "node tools/start.js",
-    "start:local": "node tools/start.js --local",
-    "start:d2": "node tools/start.js --dashboard v2",
-    "start:d2:local": "node tools/start.js --local --dashboard v2",
     "build": "node src/build-flow.js",
-    "build:local": "node src/build-flow.js --broker localhost --out build/flow.local.json",
     "broker": "node tools/local-broker.js",
-    "test": "node --test \"test/unit/*.test.js\"",
-    "test:integration": "node --test --test-concurrency=1 \"test/integration/*.test.js\"",
-    "test:ui": "node --test --test-concurrency=1 \"test/ui/*.test.js\"",
-    "test:web": "node --test --test-concurrency=1 \"test/web/*.test.js\"",
-    "test:all": "node --test --test-concurrency=1 \"test/unit/*.test.js\" \"test/web/*.test.js\" \"test/integration/*.test.js\" \"test/ui/*.test.js\"",
-    "test:mutation": "node test/mutation/run.js",
-    "screenshots": "node tools/screenshots.js",
+    "test": "node tools/test-all.js",
+    "test:unit": "node --test \"test/unit/*.test.js\"",
     "build:web": "node tools/build-web.js",
     "start:web": "node tools/serve-web.js",
-    "vendor:mqtt": "node tools/vendor-mqtt.js",
-    "deploy:web": "npx --yes vercel@latest deploy --prod --yes"
+    "screenshots": "node tools/screenshots.js",
+    "vendor:mqtt": "node tools/vendor-mqtt.js"
   },
   "dependencies": {
     "@flowfuse/node-red-dashboard": "1.39.0",

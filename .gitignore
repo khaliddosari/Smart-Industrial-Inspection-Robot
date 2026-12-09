@@ -1,9 +1,6 @@
 # dependencies
 node_modules/
 
-# generated build output (the deliverable lives in flows/)
-build/
-
 # Node-RED runtime state created when the project is started
 node-red/.config.*
 node-red/.npm/
