@@ -54,7 +54,7 @@
   };
   Base.prototype.traffic = function (entry) { this.trafficListeners.forEach(function (fn) { fn(entry); }); };
 
-  // ---- in-page broker ------------------------------------------------------------------------------------------------------
+  // in-page broker
   function LoopbackTransport(opts) {
     Base.call(this, 'loopback', 'in-page broker');
     this.timers = (opts && opts.timers) || { setTimeout: function (f, ms) { return setTimeout(f, ms); } };
@@ -96,7 +96,7 @@
   LoopbackClient.prototype.onMessage = function (fn) { this.handlers.push(fn); };
   LoopbackClient.prototype.end = function () { this.subs = []; this.handlers = []; };
 
-  // ---- real broker over WebSocket ---------------------------------------------------------------------------------------------
+  // real broker over WebSocket
   /** @param {{mqtt: object, url: string}} opts  mqtt = the MQTT.js library (global `mqtt` in the page, require('mqtt') in Node) */
   function WebSocketTransport(opts) {
     Base.call(this, 'public', opts.url);

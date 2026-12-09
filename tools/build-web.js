@@ -1,22 +1,19 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * Builds the browser edition of the project into web/public/ (a static site that Vercel can serve).
+ * Builds the browser edition into web/public/, a static site that Vercel serves.
  *
  *   node tools/build-web.js
  *
- * Node-RED is a server program and cannot run on a static host, so the site runs the project's own generated flow (the Function
- * nodes, Inject nodes, MQTT nodes, wiring and dashboard nodes of the Dashboard 2.0 variant) with a small Node-RED-compatible
- * runtime in the browser (web/src/engine.js). Nothing is re-implemented here:
+ * Node-RED is a server program and cannot run on a static host, so the page runs the project's own generated flow (Dashboard 2.0
+ * variant) with a small Node-RED-compatible runtime (web/src/engine.js). Nothing is rewritten here:
  *
- *   flow nodes   <- src/build-flow.js         (the same generator that writes flows/*.json)
- *   panels       <- src/ui/panels/*           (the same HTML / CSS / JavaScript as the Node-RED dashboard)
- *   theme        <- src/ui/theme.css
- *   downloads    <- flows/*.json              (the deliverable, offered for download)
- *   MQTT.js      <- web/vendor/mqtt.min.js    (a committed copy, so that this build needs no "npm install")
+ *   flow nodes   from src/build-flow.js
+ *   panels       from src/ui/panels and src/ui/theme.css, the same as the Node-RED dashboard
+ *   downloads    flows/*.json
+ *   MQTT.js      web/vendor/mqtt.min.js, committed so the build needs no npm install
  *
- * The site gets a placeholder topic suffix ("webdemo"); every visit replaces it with its own random suffix at start-up, the same
- * Find & Replace that the README describes for the Node-RED files.
+ * The site is built with a placeholder topic suffix and every visit swaps in its own.
  */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -34,7 +31,7 @@ const PUBLIC_BROKER = 'wss://broker.emqx.io:8084/mqtt'; // a page served over ht
 
 const must = (cond, msg) => { if (!cond) throw new Error(`build-web: ${msg}`); };
 
-// fields that only matter to the Node-RED editor (positions, documentation, the Vue/Angular wrapper of a panel)
+// fields that only matter to the Node-RED editor
 const DROP = new Set(['info', 'format', 'libs', 'initialize', 'finalize', 'x', 'y', 'g', 'w', 'h', 'style', 'nodes', 'outputLabels', 'timeout', 'noerr', 'icon', 'env']);
 const NOT_RUNTIME = new Set(['comment', 'group']);
 
@@ -44,7 +41,7 @@ function slim(node) {
   return out;
 }
 
-/** everything the page needs, as plain data (also used by the tests, which run it without a browser) */
+/** everything the page needs, as plain data (the tests also use it without a browser) */
 function buildWebData() {
   const flow = buildFlow({ suffix: PLACEHOLDER, broker: 'broker.emqx.io', port: 1883, flavor: 'v2' });
   const panels = loadPanels();
@@ -86,14 +83,12 @@ function buildWebData() {
   };
 }
 
-const FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#0d2a61"/>'
-  + '<g transform="translate(9 10) scale(1.15)"><line x1="20" y1="3.5" x2="20" y2="8.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="3.5" r="2.8" fill="#fff"/>'
-  + '<rect x="5" y="8" width="30" height="19" rx="6.5" fill="#fff"/><circle cx="14" cy="17.5" r="3.6" fill="#0d2a61"/><circle cx="26" cy="17.5" r="3.6" fill="#0d2a61"/>'
-  + '<circle cx="14" cy="17.5" r="1.4" fill="#fff"/><circle cx="26" cy="17.5" r="1.4" fill="#fff"/><rect x="8" y="27" width="9" height="6.5" rx="3.2" fill="#9cc2ea"/><rect x="23" y="27" width="9" height="6.5" rx="3.2" fill="#9cc2ea"/></g></svg>\n';
+const FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#121214"/>'
+  + '<circle cx="32" cy="32" r="16" fill="none" stroke="#6e9bff" stroke-width="6"/><circle cx="32" cy="32" r="6" fill="#6e9bff"/></svg>\n';
 
 function build() {
   const data = buildWebData();
-  // the one third-party file is committed (see tools/vendor-mqtt.js), so this build needs nothing from node_modules: Vercel builds from a clean checkout
+  // the one third-party file is committed (see tools/vendor-mqtt.js), so this build needs nothing from node_modules
   const mqttDist = path.join(VENDOR, 'mqtt.min.js');
   must(fs.existsSync(mqttDist), 'web/vendor/mqtt.min.js is missing: run "npm run vendor:mqtt" once (it needs npm install)');
 
@@ -109,7 +104,7 @@ function build() {
   };
   for (const f of fs.readdirSync(path.join(ROOT, 'flows')).filter((x) => x.endsWith('.json'))) assets[`downloads/${f}`] = fs.readFileSync(path.join(ROOT, 'flows', f));
 
-  // cache-busting: the query string changes whenever any script or style changes
+  // the query string changes whenever any script or style changes
   const hash = crypto.createHash('sha1');
   for (const k of Object.keys(assets).sort()) hash.update(k).update(assets[k]);
   const version = hash.digest('hex').slice(0, 10);

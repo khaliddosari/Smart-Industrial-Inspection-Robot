@@ -3,88 +3,40 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Industrial Robot Control Center · Smart Industrial Inspection Robot</title>
-<meta name="description" content="Live browser edition of a Node-RED + MQTT industrial inspection robot simulation (CS1434 Internet of Things): simulated robot and sensors, safety logic, alerts and an operator dashboard that talk to each other over MQTT.">
-<meta name="theme-color" content="#0d2a61">
-<meta property="og:title" content="Industrial Robot Control Center">
-<meta property="og:description" content="A simulated industrial inspection robot, its safety logic and an operator dashboard, talking over MQTT. Runs entirely in your browser.">
-<meta property="og:type" content="website">
+<title>Industrial Robot Control Center</title>
+<meta name="description" content="A simulated industrial inspection robot, its safety logic and an operator dashboard, talking over MQTT. The Node-RED flow of a CS1434 Internet of Things project, running in the browser.">
+<meta name="theme-color" content="#0e0e10">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css?v=__V__">
 </head>
 <body>
 <header class="app-bar">
-  <div class="brand">
-    <svg class="brand-mark" viewBox="0 0 40 36" aria-hidden="true">
-      <line x1="20" y1="3.5" x2="20" y2="8.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
-      <circle cx="20" cy="3.5" r="2.8" fill="#fff"/>
-      <rect x="5" y="8" width="30" height="19" rx="6.5" fill="#fff"/>
-      <circle cx="14" cy="17.5" r="3.6" fill="#0d2a61"/><circle cx="26" cy="17.5" r="3.6" fill="#0d2a61"/>
-      <circle cx="14" cy="17.5" r="1.4" fill="#fff"/><circle cx="26" cy="17.5" r="1.4" fill="#fff"/>
-      <rect x="8" y="27" width="9" height="6.5" rx="3.2" fill="#9cc2ea"/><rect x="23" y="27" width="9" height="6.5" rx="3.2" fill="#9cc2ea"/>
-    </svg>
-    <div>
-      <h1 id="app-title">Industrial Robot Control Center</h1>
-      <p>Smart Industrial Inspection Robot &middot; browser edition</p>
-    </div>
-  </div>
-  <nav class="tabs" id="tabs" aria-label="Dashboard pages"></nav>
+  <h1 id="app-title">Industrial Robot Control Center</h1>
+  <nav class="tabs" id="tabs" aria-label="Pages"></nav>
   <div class="conn" id="conn" data-state="connecting" role="status" aria-live="polite">
-    <i class="conn-dot"></i><span id="conn-text">Starting&hellip;</span>
+    <i class="conn-dot"></i><span id="conn-text">Starting</span>
   </div>
 </header>
 
 <div class="banner" id="banner" hidden role="alert"></div>
 
-<aside class="hint" id="hint" hidden>
-  <p><b>A live simulation.</b> Press <b>GO</b> to start the inspection route. In the <a href="#!/1">Simulation Lab</a> set a sensor value (for example gas 75) to trigger warnings and emergencies, and watch the alert, the pop-up and the robot react. <a href="#!/2">MQTT &amp; flow</a> shows the real MQTT messages behind it.</p>
-  <button type="button" class="sbtn" id="hint-close">Got it</button>
-</aside>
-
 <main id="app">
-  <section class="view" id="view-mqtt" hidden aria-label="MQTT and flow">
+  <section class="view" id="view-mqtt" hidden aria-label="MQTT">
     <div class="grid">
-     <div class="halves">
-      <div class="col">
-      <section class="group" data-width="6">
+      <section class="group" data-width="12">
         <div class="card-body">
-          <h2 class="ncc-title"><span class="ncc-num">i</span>About this browser edition</h2>
-          <div class="prose">
-            <p>The project is a <b>Node-RED flow</b>: a simulated robot with four stations (tab 1), a control center with this dashboard (tab 2), and the MQTT link between them. Node-RED is a server program, so it cannot run on a static host like this one. This page therefore <b>runs the flow's nodes in your browser</b> with a small Node-RED-compatible runtime.</p>
-            <ul>
-              <li><b>The same:</b> <span id="about-counts">the Function nodes</span> run with their unmodified source code, the Inject nodes tick on the same timers, the wiring and the four MQTT topics with their QoS are the flow's own, and the panels are the same HTML, CSS and JavaScript as in the Node-RED dashboard.</li>
-              <li><b>Real MQTT:</b> the robot side and the control center are two separate MQTT clients. Everything they say to each other, including operator commands and alerts, goes through the broker named at the top right, not through a shortcut inside the page.</li>
-              <li><b>Different:</b> there is no Node-RED server involved, and every visit gets its own topic suffix so that nobody sees anybody else's robot. The submitted deliverable is still the flow JSON for Node-RED:
-                <a href="downloads/smart-industrial-inspection-robot-classic-dashboard.json" download>classic dashboard</a> &middot;
-                <a href="downloads/smart-industrial-inspection-robot-dashboard2.json" download>Dashboard 2.0</a>.</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <section class="group" data-width="6">
-        <div class="card-body">
-          <h2 class="ncc-title"><span class="ncc-num">ii</span>Connection</h2>
+          <h2 class="ncc-title">Connection</h2>
+          <p class="lead">The robot and the control center run in this page as two separate MQTT clients. Everything they say to each other, including commands and alerts, goes through the broker.</p>
           <dl class="facts" id="facts"></dl>
           <div class="try" id="try"></div>
         </div>
       </section>
-      </div>
-      <div class="col">
-      <section class="group" data-width="6">
-        <div class="card-body">
-          <h2 class="ncc-title"><span class="ncc-num">iii</span>Flow nodes (live)</h2>
-          <div class="scroll mon"><table class="tbl" id="monitor"><thead><tr><th>Node</th><th>Tab</th><th class="num">Handled</th><th>Status</th></tr></thead><tbody></tbody></table></div>
-        </div>
-      </section>
-      </div>
-     </div>
 
       <section class="group" data-width="12">
         <div class="card-body">
-          <div class="ncc-head">
-            <h2 class="ncc-title"><span class="ncc-num">iv</span>MQTT traffic</h2>
-            <div class="ncc-head-right" id="traffic-controls">
+          <div class="head">
+            <h2 class="ncc-title">Messages</h2>
+            <div class="head-right" id="traffic-controls">
               <label class="chk"><input type="checkbox" data-kind="telemetry" checked> telemetry</label>
               <label class="chk"><input type="checkbox" data-kind="state" checked> state</label>
               <label class="chk"><input type="checkbox" data-kind="alerts" checked> alerts</label>
@@ -93,14 +45,17 @@
               <button type="button" class="sbtn" id="traffic-clear">Clear</button>
             </div>
           </div>
-          <div class="scroll tall"><table class="tbl traffic" id="traffic"><thead><tr><th>Time</th><th>From</th><th>Topic</th><th class="num">QoS</th><th>Payload (click a row to expand)</th></tr></thead><tbody></tbody></table></div>
+          <div class="scroll tall"><table class="tbl traffic" id="traffic"><thead><tr><th>Time</th><th>From</th><th>Topic</th><th class="num">QoS</th><th>Payload</th></tr></thead><tbody></tbody></table></div>
         </div>
       </section>
     </div>
   </section>
 </main>
 
-<footer class="site-foot">CS1434 Internet of Things &middot; Smart Industrial Inspection Robot &middot; browser edition of the Node-RED + MQTT flow</footer>
+<footer class="site-foot">CS1434 Internet of Things. Node-RED flow:
+  <a href="downloads/smart-industrial-inspection-robot-classic-dashboard.json" download>classic dashboard</a>,
+  <a href="downloads/smart-industrial-inspection-robot-dashboard2.json" download>Dashboard 2.0</a>.
+</footer>
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 <noscript><p class="noscript">This page runs the robot simulation in your browser and needs JavaScript.</p></noscript>
 

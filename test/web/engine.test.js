@@ -137,7 +137,7 @@ describe('browser edition: the flow runtime', () => {
     assert.ok(publishers.size >= 2, `both sides publish: ${[...publishers].join(' / ')}`);
   });
 
-  it('GO runs the whole inspection route A → B → C → D and back to A, where the robot charges', () => {
+  it('GO runs the whole inspection route A, B, C, D and back to A, where the robot charges', () => {
     rig.advance(4);
     rig.button('go');
     assert.equal(rig.lastCommand.result, 'ACCEPTED');
@@ -147,7 +147,7 @@ describe('browser edition: the flow runtime', () => {
       const key = `${rig.state}@${rig.robot.location}`;
       if (seen[seen.length - 1] !== key) seen.push(key);
       if (states[states.length - 1] !== rig.state) states.push(rig.state);
-      return rig.state === 'CHARGING' && rig.robot.missions === 1;
+      return rig.state === 'CHARGING' && seen.some((k) => k.startsWith('INSPECTING@Station D'));
     }, 90, 'route complete');
     const inspected = seen.filter((k) => k.startsWith('INSPECTING')).map((k) => k.split('@')[1]);
     assert.deepEqual(inspected, ['Station B', 'Station C', 'Station D']);
@@ -166,8 +166,8 @@ describe('browser edition: the flow runtime', () => {
     assert.match(rig.robot.statusText, /CRITICAL GAS AT STATION C/);
     const alert = rig.alerts().find((a) => a.severity === 'CRITICAL' && a.type === 'GAS');
     assert.ok(alert, 'a CRITICAL GAS alert was published on the alerts topic');
-    assert.equal(alert.message, 'CRITICAL — Hazardous gas detected — Station C — Gas Level: 76 — Robot: EMERGENCY HALT');
-    assert.ok(rig.toasts.some((t) => /CRITICAL/.test(t.topic) && t.ui_update.color === '#dc3c3d'), 'the operator pop-up was raised');
+    assert.equal(alert.message, 'CRITICAL | Hazardous gas detected | Station C | Gas Level: 76 | Robot: EMERGENCY HALT');
+    assert.ok(rig.toasts.some((t) => /Critical/.test(t.topic) && t.ui_update.color === '#e5484d'), 'the operator pop-up was raised');
     assert.equal(rig.view.safety.level, 'CRITICAL');
 
     rig.button('go');
@@ -200,7 +200,7 @@ describe('browser edition: the flow runtime', () => {
     rig.advance(4); rig.button('go'); rig.advance(2);
     rig.lab({ obstacle: true });
     assert.equal(rig.state, 'HALTED');
-    assert.equal(rig.robot.statusText, 'HALTED — OBSTACLE DETECTED');
+    assert.equal(rig.robot.statusText, 'HALTED: OBSTACLE DETECTED');
     rig.button('go');
     assert.equal(rig.lastCommand.result, 'REJECTED');
     rig.lab({ obstacle: false });

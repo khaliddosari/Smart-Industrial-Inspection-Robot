@@ -1,18 +1,18 @@
 /*
- * NccEngine: a small Node-RED-compatible flow runtime for the browser edition of the project.
+ * A small Node-RED compatible flow runtime for the browser edition.
  *
- * Node-RED is a server program and cannot run on a static host such as Vercel. This runtime executes the SAME generated flow
- * (the nodes of flows/*.json: Inject, Function, MQTT in/out, Link and the dashboard nodes) inside the page:
+ * Node-RED is a server program and cannot run on a static host such as Vercel. This runtime runs the same generated flow
+ * (the nodes of flows/*.json: Inject, Function, MQTT in and out, Link and the dashboard nodes) inside the page:
  *
  *   - Function nodes run the unmodified source of src/functions/*.js with the sandbox Node-RED gives them
- *     (msg, node, context, flow, global, env, RED, Buffer) and the same return-value rules (null, msg, [msg, msg], [[msg, msg], null]);
+ *     (msg, node, context, flow, global, env, RED, Buffer) and the same return value rules (null, msg, [msg, msg], [[msg, msg], null]);
  *   - Inject nodes fire once after a delay and/or repeat, with the same payload types;
- *   - MQTT in / out nodes talk to a transport (a real broker over WebSocket, or the in-page broker), one client per broker node;
+ *   - MQTT in and out nodes talk to a transport (a real broker over WebSocket, or the in-page broker), one client per broker node;
  *   - a message sent to several wires is cloned for all but the first, like Node-RED does;
  *   - Link nodes, dashboard templates (panels), buttons and the notification node are handed to the page through a small `ui` object.
  *
- * Any node type it does not know is an error at start-up, so the browser edition can never silently skip logic that the flow has.
- * Works in a browser (global NccEngine) and in Node (require), which is how the tests run the real flow without a browser.
+ * A node type it does not know is an error at start-up, so the page can never skip logic that the flow has.
+ * It works in a browser (global NccEngine) and in Node (require), which is how the tests run the flow without a browser.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -70,7 +70,6 @@
     from: function (x) { return new TextEncoder().encode(String(x)); }
   };
 
-  // ---------------------------------------------------------------------------------------------------------------------------
   function BaseNode(engine, def) {
     this.engine = engine;
     this.def = def;
@@ -111,7 +110,7 @@
   BaseNode.prototype.start = function () {};
   BaseNode.prototype.stop = function () {};
 
-  // ---- Function -----------------------------------------------------------------------------------------------------------
+  // Function
   function FunctionNode(engine, def) {
     BaseNode.call(this, engine, def);
     var self = this;
@@ -140,7 +139,7 @@
     this.emit(this.fn(msg, this.api, this.context, e.flowContext(this.z), e.globalContext, e.env, e.RED, BufferRef));
   };
 
-  // ---- Inject -------------------------------------------------------------------------------------------------------------
+  // Inject
   function InjectNode(engine, def) { BaseNode.call(this, engine, def); this.timers = []; }
   InjectNode.prototype = Object.create(BaseNode.prototype);
   InjectNode.prototype.message = function () {
@@ -174,7 +173,7 @@
   };
   InjectNode.prototype.receive = function () { this.fire(); };
 
-  // ---- MQTT in / out ------------------------------------------------------------------------------------------------------
+  // MQTT in / out
   function MqttInNode(engine, def) { BaseNode.call(this, engine, def); }
   MqttInNode.prototype = Object.create(BaseNode.prototype);
   MqttInNode.prototype.start = function () {
@@ -205,14 +204,14 @@
     this.client.publish(topic, p, { qos: qos, retain: retain });
   };
 
-  // ---- Debug --------------------------------------------------------------------------------------------------------------
+  // Debug
   // The flow's three debug taps are disabled in the delivered flow and the page has no debug sidebar: they only swallow messages
   // (they stay in the engine so that the wires leading to them are valid).
   function DebugNode(engine, def) { BaseNode.call(this, engine, def); }
   DebugNode.prototype = Object.create(BaseNode.prototype);
   DebugNode.prototype.receive = function () {};
 
-  // ---- Link ---------------------------------------------------------------------------------------------------------------
+  // Link
   function LinkInNode(engine, def) { BaseNode.call(this, engine, def); }
   LinkInNode.prototype = Object.create(BaseNode.prototype);
   LinkInNode.prototype.receive = function (msg) { this.count += 1; this.emit([msg]); };
@@ -225,7 +224,7 @@
     for (var i = 0; i < links.length; i++) this.engine.deliver(links[i], i === 0 ? msg : cloneMessage(msg));
   };
 
-  // ---- dashboard nodes: the page draws them, the engine only routes messages ----------------------------------------------
+  // dashboard nodes: the page draws them, the engine only routes messages
   function UiTemplateNode(engine, def) { BaseNode.call(this, engine, def); }
   UiTemplateNode.prototype = Object.create(BaseNode.prototype);
   UiTemplateNode.prototype.receive = function (msg) {
@@ -261,7 +260,6 @@
     'ui-notification': UiNotificationNode, ui_toast: UiNotificationNode
   };
 
-  // ---------------------------------------------------------------------------------------------------------------------------
   /**
    * @param {object} opts
    *   nodes      flow nodes (the JSON of a Node-RED flow)
@@ -369,7 +367,7 @@
     if (this.hooks.onLog) this.hooks.onLog(entry);
   };
 
-  // ---- what the page and the tests do from the outside --------------------------------------------------------------------
+  // what the page and the tests do from the outside
   Engine.prototype.byName = function (name) {
     for (var i = 0; i < this.order.length; i++) if (this.order[i].name === name) return this.order[i];
     throw new Error('no node named "' + name + '"');

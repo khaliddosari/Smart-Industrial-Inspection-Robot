@@ -3,9 +3,9 @@
  * Browser tests of the browser edition (the static site in web/public): a real Chromium opens the page and uses it like an
  * operator would. Three situations are covered:
  *
- *   - in-page broker      what a visitor gets when the network blocks the public broker (and what ?broker=loopback forces)
- *   - real MQTT broker    the same page over MQTT-on-WebSocket to a local Aedes broker, with an outside MQTT client driving it
- *   - unreachable broker  the page must fall back to the in-page broker and say so
+ *   in-page broker       what a visitor gets when the network blocks the public broker (and what ?broker=loopback forces)
+ *   real MQTT broker     the same page over MQTT on WebSocket to a local broker, with an outside MQTT client driving it
+ *   unreachable broker   the page falls back to the in-page broker and says so
  *
  * The page is served by tools/serve-web.js. Nothing here needs the internet.
  */
@@ -69,27 +69,12 @@ describe('browser edition with the in-page broker', () => {
   after(async () => { if (p) await p.ctx.close(); });
 
   it('builds the dashboard from the flow\'s own dashboard nodes: every panel, the four operator buttons, three pages', T, async () => {
-    for (const cls of ['overview', 'sensors', 'map', 'ophead', 'feedback', 'alerts', 'log']) assert.equal(await p.page.locator(`.ncc-root.ncc-${cls}`).count(), 1, `panel ${cls}`);
-    assert.equal(await p.page.locator('.ncc-root.ncc-simlab').count(), 1);
+    for (const cls of ['overview', 'sensors', 'map', 'controls', 'result', 'alerts', 'simlab']) assert.equal(await p.page.locator(`.ncc-root.ncc-${cls}`).count(), 1, `panel ${cls}`);
     const labels = await p.page.locator('button.wbtn').allTextContents();
-    assert.deepEqual(labels.map((l) => l.replace(/^\S+\s+/, '').trim()), ['GO', 'STOP', 'RETURN HOME', 'RESET']);
-    assert.deepEqual(await p.page.locator('#tabs a').allTextContents(), ['Control Center', 'Simulation Lab', 'MQTT & flow']);
+    assert.deepEqual(labels.map((l) => l.trim()), ['GO', 'STOP', 'RETURN HOME', 'RESET']);
+    assert.deepEqual(await p.page.locator('#tabs a').allTextContents(), ['Control Center', 'Simulation Lab', 'MQTT']);
     assert.match(await p.text('#app-title'), /Industrial Robot Control Center/);
-    assert.match(await p.text('#conn-text'), /In-page MQTT broker/);
-  });
-
-  it('a short hint explains how to use the page, belongs to the dashboard page only, and can be dismissed for the visit', T, async () => {
-    assert.equal(await p.page.locator('#hint').isVisible(), true);
-    assert.match(await p.text('#hint'), /Press GO/);
-    await p.page.evaluate(() => { location.hash = '#!/2'; });
-    await until(async () => !(await p.page.locator('#hint').isVisible()), { what: 'the hint to hide on the MQTT page' });
-    await p.page.evaluate(() => { location.hash = '#!/0'; });
-    await until(async () => p.page.locator('#hint').isVisible(), { what: 'the hint to return' });
-    await p.page.locator('#hint-close').click();
-    assert.equal(await p.page.locator('#hint').isVisible(), false);
-    await p.page.evaluate(() => { location.hash = '#!/1'; location.hash = '#!/0'; });
-    await sleep(300);
-    assert.equal(await p.page.locator('#hint').isVisible(), false, 'it stays dismissed');
+    assert.match(await p.text('#conn-text'), /In-page broker/);
   });
 
   it('is self-contained: every request goes to the site itself (no CDN, no web fonts, no trackers)', T, async () => {
@@ -97,12 +82,11 @@ describe('browser edition with the in-page broker', () => {
     assert.deepEqual(foreign, []);
   });
 
-  it('overview: Telemetry live, the robot is CHARGING at Station A, and the topic chip names this visit\'s namespace', T, async () => {
+  it('overview: telemetry is live and the robot is CHARGING at Station A', T, async () => {
     assert.match(await p.text('.ncc-overview [data-ref="state"]'), /CHARGING/);
     assert.match(await p.text('.ncc-overview [data-ref="station"]'), /Station A/);
     assert.match(await p.text('.ncc-overview [data-ref="battery"]'), /^\d+$/);
-    assert.match(await p.text('.ncc-overview [data-ref="safety"]'), /NORMAL/);
-    assert.match(await p.text('.ncc-overview [data-ref="topic"]'), /industrial\/robot01_sitetest/);
+    assert.match(await p.text('.ncc-overview [data-ref="safety"]'), /Normal/);
   });
 
   it('sensor values change from second to second', T, async () => {
@@ -114,19 +98,17 @@ describe('browser edition with the in-page broker', () => {
 
   it('GO: the command is accepted, the robot moves, the dashboard shows the result and the map follows', T, async () => {
     await p.page.locator('button.ncc-btn-go').click();
-    await p.textIs('.ncc-feedback [data-ref="line"]', /GO .* ACCEPTED/);
+    await p.textIs('.ncc-result [data-ref="line"]', /GO accepted/);
     await p.textIs('.ncc-overview [data-ref="state"]', /MOVING|INSPECTING/);
     await until(async () => /Station [BC]/.test(await p.text('.ncc-map .ncc-station[data-current="1"] .ncc-st-name')), { what: 'robot reaches Station B' });
   });
 
-  it('the pages are reachable by link and by hash, and the panels\' own links work', T, async () => {
+  it('the pages are reachable by link and by hash', T, async () => {
     const visible = (n) => until(async () => (await p.page.locator(`#view-${n}`).isVisible()) && !(await p.page.locator(`#view-${(n + 1) % 2}`).isVisible()), { what: `page ${n} to be the only one shown` });
     await p.page.locator('#tabs a', { hasText: 'Simulation Lab' }).click();
     await visible(1);
-    await p.page.locator('.ncc-lab-help a', { hasText: 'Control Center' }).click(); // a link written for the Node-RED dashboard (#!/0)
+    await p.page.evaluate(() => { location.hash = '#!/0'; });
     await visible(0);
-    await p.page.locator('.ncc-overview a', { hasText: 'Simulation Lab' }).click();
-    await visible(1);
     await p.page.locator('#tabs a', { hasText: 'Control Center' }).click();
     await visible(0);
     assert.equal(await p.page.locator('#tabs a[aria-current="page"]').textContent(), 'Control Center');
@@ -139,35 +121,31 @@ describe('browser edition with the in-page broker', () => {
     await p.page.locator('#tabs a', { hasText: 'Control Center' }).click();
 
     await p.textIs('.ncc-overview [data-ref="state"]', /EMERGENCY HALT/);
-    await p.textIs('.ncc-overview [data-ref="safety"]', /CRITICAL/);
+    await p.textIs('.ncc-overview [data-ref="safety"]', /Critical/);
     await p.textIs('.ncc-alerts [data-ref="title"]', /Hazardous gas detected/);
-    await p.textIs('.ncc-overview [data-ref="alertLine"]', /CRITICAL — Hazardous gas detected — Station C — Gas Level: 75 — Robot: EMERGENCY HALT/);
-    assert.match(await p.text('.toast'), /CRITICAL.*Hazardous gas detected — Station C/);
+    await p.textIs('.ncc-overview [data-ref="alertLine"]', /CRITICAL \| Hazardous gas detected \| Station C \| Gas Level: 75 \| Robot: EMERGENCY HALT/);
+    assert.match(await p.text('.toast'), /Critical alert: gas.*Hazardous gas detected \| Station C/);
 
     await p.page.locator('button.ncc-btn-go').click();
-    await p.textIs('.ncc-feedback [data-ref="line"]', /GO .* REJECTED/);
+    await p.textIs('.ncc-result [data-ref="line"]', /GO rejected/);
     await p.page.locator('button.ncc-btn-reset').click();
-    await p.textIs('.ncc-feedback [data-ref="line"]', /RESET .* REJECTED/);
+    await p.textIs('.ncc-result [data-ref="line"]', /RESET rejected/);
     assert.match(await p.text('.ncc-overview [data-ref="state"]'), /EMERGENCY HALT/);
 
     await p.page.locator('#tabs a', { hasText: 'Simulation Lab' }).click();
     await p.page.locator('[data-sensor="gas"] button[data-v="20"]').click();
     await p.page.locator('#tabs a', { hasText: 'Control Center' }).click();
     await p.page.locator('button.ncc-btn-reset').click();
-    await p.textIs('.ncc-feedback [data-ref="line"]', /RESET .* ACCEPTED/);
+    await p.textIs('.ncc-result [data-ref="line"]', /RESET accepted/);
     await p.textIs('.ncc-overview [data-ref="state"]', /HALTED/);
   });
 
-  it('the MQTT page lists the traffic (telemetry, state, the alert, the commands) and every Function node of the flow with live counters', T, async () => {
-    await p.page.locator('#tabs a', { hasText: 'MQTT & flow' }).click();
+  it('the MQTT page lists the traffic: telemetry, state, the alert and the commands', T, async () => {
+    await p.page.locator('#tabs a', { hasText: 'MQTT' }).click();
     await until(async () => (await p.page.locator('#traffic tbody tr').count()) > 8, { what: 'traffic rows' });
     const kinds = new Set(await p.page.locator('#traffic tbody tr').evaluateAll((rows) => rows.map((r) => r.getAttribute('data-kind'))));
     for (const k of ['telemetry', 'state', 'alerts', 'control']) assert.ok(kinds.has(k), `traffic includes ${k} (saw ${[...kinds].join(', ')})`);
     assert.match(await p.text('#facts'), /industrial\/robot01_sitetest/);
-    const rows = await p.page.locator('#monitor tbody tr').count();
-    assert.ok(rows >= 18 + 8, `18 Function nodes and 8 MQTT nodes are listed (got ${rows})`);
-    const counts = await p.page.locator('#monitor tbody tr td:nth-child(3)').allTextContents();
-    assert.ok(counts.filter((c) => Number(c) > 0).length >= 20, 'most nodes have handled messages');
     await p.page.locator('#tabs a', { hasText: 'Control Center' }).click();
   });
 
@@ -182,7 +160,7 @@ describe('browser edition with the in-page broker', () => {
     await until(async () => /hello/.test(await p.text('.toast')), { what: 'the pop-up' });
     assert.match(await p.text('.toast'), /<img src=x/, 'the markup is displayed literally');
     assert.equal(await p.page.evaluate(() => window.__xss), undefined);
-    assert.equal(await p.page.locator('.toasts img, .ncc-alerts img, .ncc-overview img, .ncc-log img').count(), 0);
+    assert.equal(await p.page.locator('.toasts img, .ncc-alerts img, .ncc-overview img').count(), 0);
     assert.equal(await p.page.locator('.ncc-alerts b:text("bold")').count(), 0);
   });
 
@@ -226,7 +204,7 @@ describe('browser edition over a real MQTT broker (WebSocket)', () => {
   });
 
   it('connects both MQTT clients and says so', T, async () => {
-    await p.textIs('#conn-text', /MQTT connected · 127\.0\.0\.1:18982/);
+    await p.textIs('#conn-text', /Connected to 127\.0\.0\.1:18982/);
     assert.equal(await p.page.locator('#conn').getAttribute('data-state'), 'connected');
     assert.equal(await p.page.evaluate(() => window.__ncc.transport.mode), 'public');
     assert.equal(await p.page.locator('#banner').isHidden(), true);
@@ -242,10 +220,10 @@ describe('browser edition over a real MQTT broker (WebSocket)', () => {
 
   it('an outside MQTT client can command the robot: GO published on the control topic is obeyed and shown on the dashboard', T, async () => {
     outside.publish('industrial/robot01_wstest/control', 'GO', { qos: 1 });
-    await p.textIs('.ncc-feedback [data-ref="line"]', /GO .* ACCEPTED/);
+    await p.textIs('.ncc-result [data-ref="line"]', /GO accepted/);
     await p.textIs('.ncc-overview [data-ref="state"]', /MOVING|INSPECTING/);
     outside.publish('industrial/robot01_wstest/control', 'STOP', { qos: 1 });
-    await p.textIs('.ncc-feedback [data-ref="line"]', /STOP .* ACCEPTED/);
+    await p.textIs('.ncc-result [data-ref="line"]', /STOP accepted/);
     await p.textIs('.ncc-overview [data-ref="state"]', /HALTED/);
   });
 
@@ -256,7 +234,7 @@ describe('browser edition over a real MQTT broker (WebSocket)', () => {
     const alert = JSON.parse(heard.find((m) => m.topic.endsWith('/alerts') && /CRITICAL/.test(m.payload)).payload);
     assert.equal(alert.type, 'TEMPERATURE');
     await p.page.evaluate(() => { location.hash = '#!/0'; });
-    await p.textIs('.ncc-overview [data-ref="alertLine"]', /CRITICAL — Critical temperature detected/);
+    await p.textIs('.ncc-overview [data-ref="alertLine"]', /CRITICAL \| Critical temperature detected/);
   });
 
   it('shows no console error', T, async () => { assert.deepEqual(p.problems, []); });
@@ -268,7 +246,7 @@ describe('browser edition when the broker cannot be reached', () => {
     try {
       await until(async () => await f.page.locator('#banner').isVisible(), { what: 'the notice', timeout: 25000 });
       assert.match(await f.text('#banner'), /Could not reach .*127\.0\.0\.1:9.*in-page broker/);
-      await f.textIs('#conn-text', /In-page MQTT broker/);
+      await f.textIs('#conn-text', /In-page broker/);
       await f.textIs('.ncc-overview [data-ref="linkText"]', /Telemetry live/, { timeout: 30000 });
       assert.equal(await f.page.evaluate(() => window.__ncc.transport.mode), 'loopback');
     } finally { await f.ctx.close(); }
