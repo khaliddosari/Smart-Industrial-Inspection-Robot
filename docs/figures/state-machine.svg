@@ -1,0 +1,61 @@
+<svg id="fig" xmlns="http://www.w3.org/2000/svg" width="1520" height="800" viewBox="0 0 1520 800" font-family="'Segoe UI','Helvetica Neue',Arial,sans-serif">
+<defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1e4798"/></marker>
+  <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#c0272a"/></marker>
+  <marker id="arrAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#b45f00"/></marker>
+  <marker id="arrGrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5b6785"/></marker>
+</defs>
+  <rect width="1520" height="800" fill="#ffffff"/>
+  <rect x="40" y="130" width="250" height="88" rx="16" fill="#dcf5e0" stroke="#0aac23" stroke-width="2.4" /><text x="165" y="170" text-anchor="middle" font-size="20" font-weight="700" fill="#00630f">CHARGING</text>
+       <text x="165" y="191" text-anchor="middle" font-size="13.5" fill="#00630f">docked at Station A · battery rises</text>
+  <rect x="410" y="130" width="250" height="88" rx="16" fill="#dde9f8" stroke="#1b64be" stroke-width="2.4" /><text x="535" y="170" text-anchor="middle" font-size="20" font-weight="700" fill="#0f4a96">MOVING</text>
+       <text x="535" y="191" text-anchor="middle" font-size="13.5" fill="#0f4a96">between stations · battery falls</text>
+  <rect x="780" y="130" width="250" height="88" rx="16" fill="#dde9f8" stroke="#1b64be" stroke-width="2.4" /><text x="905" y="170" text-anchor="middle" font-size="20" font-weight="700" fill="#0f4a96">INSPECTING</text>
+       <text x="905" y="191" text-anchor="middle" font-size="13.5" fill="#0f4a96">5 ticks at each station</text>
+  <rect x="1190" y="130" width="250" height="88" rx="16" fill="#dde9f8" stroke="#1b64be" stroke-width="2.4" /><text x="1315" y="170" text-anchor="middle" font-size="20" font-weight="700" fill="#0f4a96">RETURNING</text>
+       <text x="1315" y="191" text-anchor="middle" font-size="13.5" fill="#0f4a96">driving back to Station A</text>
+  <rect x="410" y="440" width="250" height="88" rx="16" fill="#fff1cc" stroke="#c78a00" stroke-width="2.4" /><text x="535" y="480" text-anchor="middle" font-size="20" font-weight="700" fill="#6b4300">HALTED</text>
+       <text x="535" y="501" text-anchor="middle" font-size="13.5" fill="#6b4300">STOP · obstacle · after RESET</text>
+  <rect x="900" y="440" width="250" height="88" rx="16" fill="#fbe0e0" stroke="#dc3c3d" stroke-width="2.4" /><text x="1025" y="480" text-anchor="middle" font-size="20" font-weight="700" fill="#9a1a1c">EMERGENCY HALT</text>
+       <text x="1025" y="501" text-anchor="middle" font-size="13.5" fill="#9a1a1c">critical gas / temperature</text>
+
+  <!-- normal route -->
+  <path d="M290 174 L410 174" fill="none" stroke="#1e4798" stroke-width="2.2"  marker-end="url(#arr)"/>
+  <text x="350" y="160" text-anchor="middle" font-size="14" font-weight="600" fill="#1e4798">GO</text>
+  <path d="M660 160 L780 160" fill="none" stroke="#1e4798" stroke-width="2.2"  marker-end="url(#arr)"/>
+  <text x="720" y="146" text-anchor="middle" font-size="13" font-weight="600" fill="#1e4798">arrive</text>
+  <path d="M780 190 L660 190" fill="none" stroke="#5b6785" stroke-width="2.2"  marker-end="url(#arrGrey)"/>
+  <text x="720" y="214" text-anchor="middle" font-size="13" font-weight="600" fill="#5b6785">next station</text>
+  <path d="M1030 174 L1190 174" fill="none" stroke="#1e4798" stroke-width="2.2"  marker-end="url(#arr)"/>
+  <text x="1110" y="158" text-anchor="middle" font-size="13" font-weight="600" fill="#1e4798">done at D</text>
+  <path d="M1315 130 C1315 40 165 40 165 130" fill="none" stroke="#1e4798" stroke-width="2.2"  marker-end="url(#arr)"/>
+  <text x="740" y="56" text-anchor="middle" font-size="14" font-weight="600" fill="#1e4798">arrives at Station A  (route complete, HOME command, or low battery)</text>
+  <path d="M535 218 L535 294 L1230 294 L1230 218" fill="none" stroke="#1b64be" stroke-width="2.2"  marker-end="url(#arr)"/>
+  <text x="766" y="286" text-anchor="middle" font-size="13" font-weight="600" fill="#1b64be">HOME command (or low battery): RETURNING</text>
+
+  <!-- halts -->
+  <path d="M480 218 L480 440" fill="none" stroke="#b45f00" stroke-width="2.2"  marker-end="url(#arrAmber)"/>
+  <text x="380" y="360" text-anchor="end" font-size="13" font-weight="600" fill="#b45f00">STOP /</text>
+  <text x="380" y="378" text-anchor="end" font-size="13" font-weight="600" fill="#b45f00">obstacle</text>
+  <path d="M590 440 L590 218" fill="none" stroke="#0aac23" stroke-width="2.2"  marker-end="url(#arr)"/>
+  <text x="604" y="340" text-anchor="start" font-size="13" font-weight="600" fill="#00630f">GO  (path clear,</text>
+  <text x="604" y="358" text-anchor="start" font-size="13" font-weight="600" fill="#00630f">no emergency / low battery)</text>
+  <path d="M900 484 L660 484" fill="none" stroke="#c0272a" stroke-width="2.2"  marker-end="url(#arrRed)"/>
+  <text x="780" y="472" text-anchor="middle" font-size="13.5" font-weight="600" fill="#9a1a1c">valid RESET</text>
+  <text x="780" y="506" text-anchor="middle" font-size="12" font-weight="600" fill="#9a1a1c">only once the reading is back</text>
+  <text x="780" y="522" text-anchor="middle" font-size="12" font-weight="600" fill="#9a1a1c">below the critical threshold</text>
+  <path d="M900 218 L1025 440" fill="none" stroke="#c0272a" stroke-width="2.2"  marker-end="url(#arrRed)"/>
+  <text x="1000" y="330" text-anchor="start" font-size="13" font-weight="600" fill="#9a1a1c">critical gas (>= 70)</text>
+  <text x="1000" y="348" text-anchor="start" font-size="13" font-weight="600" fill="#9a1a1c">or temperature (> 65 °C)</text>
+  <text x="1000" y="366" text-anchor="start" font-size="13" font-weight="800" fill="#9a1a1c">from ANY state</text>
+
+  <!-- low battery note -->
+  <rect x="1180" y="440" width="300" height="118" rx="12" fill="#fbe0e0" stroke="#dc3c3d" stroke-width="1.6" stroke-dasharray="6 5"/><text x="1330" y="495" text-anchor="middle" font-size="17" font-weight="700" fill="#9a1a1c">Battery ≤ 20 %</text>
+       <text x="1330" y="516" text-anchor="middle" font-size="13.5" fill="#9a1a1c">abort mission, ignore GO / STOP / HOME,</text>
+  <text x="1330" y="530" text-anchor="middle" font-size="13.5" fill="#9a1a1c">return to A, CHARGE until battery &gt; 30 %</text>
+
+  <!-- priority bar -->
+  <text x="40" y="640" font-size="16" font-weight="800" fill="#0d2a61">SAFETY PRIORITY  (the higher one always wins)</text>
+  <rect x="40" y="662" width="335" height="64" rx="12" fill="#dc3c3d"/><text x="207" y="700" text-anchor="middle" font-size="19" font-weight="800" fill="#ffffff">EMERGENCY HALT</text><text x="390" y="702" text-anchor="middle" font-size="28" font-weight="800" fill="#0d2a61">&gt;</text><rect x="405" y="662" width="335" height="64" rx="12" fill="#e8743b"/><text x="572" y="700" text-anchor="middle" font-size="19" font-weight="800" fill="#ffffff">LOW-BATTERY RETURN</text><text x="755" y="702" text-anchor="middle" font-size="28" font-weight="800" fill="#0d2a61">&gt;</text><rect x="770" y="662" width="335" height="64" rx="12" fill="#fbb315"/><text x="937" y="700" text-anchor="middle" font-size="19" font-weight="800" fill="#0b0b0b">OBSTACLE</text><text x="1120" y="702" text-anchor="middle" font-size="28" font-weight="800" fill="#0d2a61">&gt;</text><rect x="1135" y="662" width="335" height="64" rx="12" fill="#1e4798"/><text x="1302" y="700" text-anchor="middle" font-size="19" font-weight="800" fill="#ffffff">OPERATOR COMMANDS</text>
+  <text x="40" y="758" font-size="13.5" fill="#3a4a66">After any HALT (STOP, obstacle, RESET) the robot moves again only on an explicit GO. GO never overrides an EMERGENCY HALT, a low-battery return or an obstacle.</text>
+</svg>
