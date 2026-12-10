@@ -331,7 +331,7 @@ add(
   P('Working with the AI assistant helped because it made it cheap to test every rule of the specification from several sides and to keep code, tests and documentation consistent. It also hurt in one way, which is the first obstacle: the assistant\'s tests encoded the assistant\'s own assumptions, so nothing could be trusted until a different kind of check, the real runtime, disagreed with them. A design you did not write yourself is also easy to understand too little, which is why `docs/DEMO.md` points to the node behind each behavior in the demo.'),
   P('[[GROUP TO COMPLETE: describe how the group members worked together: who reviewed which part, how the work was divided, one thing that went well and one that went badly, and what each member learned. This has to describe what happened in your team.]]'),
   H1('10. AI disclosure', false),
-  P('This project was designed and implemented with **Claude Code**, Anthropic\'s coding assistant (model Claude Sonnet 5.5), working inside the project repository. The assistant:', { after: 60 }),
+  P('This project was designed and implemented with **Claude Code**, Anthropic\'s coding assistant (models Claude Sonnet 5.5 and Claude Opus 5.5), working inside the project repository. The assistant:', { after: 60 }),
   ...bullets([
     'read the specification and proposed the architecture, the MQTT design and the readings in section 4;',
     'wrote the Function node code, the flow generator, the dashboard panels for both dashboard packages, the tests and the tools;',

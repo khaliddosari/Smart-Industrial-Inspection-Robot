@@ -11,6 +11,7 @@
  *   flow nodes   from src/build-flow.js
  *   panels       from src/ui/panels and src/ui/theme.css, the same as the Node-RED dashboard
  *   downloads    flows/*.json
+ *   icon         web/src/favicon.svg, and the link preview web/src/og.png (drawn in og.svg, rendered by tools/figures.js)
  *   MQTT.js      web/vendor/mqtt.min.js, committed so the build needs no npm install
  *
  * The site is built with a placeholder topic suffix and every visit swaps in its own.
@@ -83,9 +84,6 @@ function buildWebData() {
   };
 }
 
-const FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#121214"/>'
-  + '<circle cx="32" cy="32" r="16" fill="none" stroke="#6e9bff" stroke-width="6"/><circle cx="32" cy="32" r="6" fill="#6e9bff"/></svg>\n';
-
 function build() {
   const data = buildWebData();
   // the one third-party file is committed (see tools/vendor-mqtt.js), so this build needs nothing from node_modules
@@ -100,7 +98,8 @@ function build() {
     'assets/app.js': fs.readFileSync(path.join(SRC, 'app.js')),
     'assets/mqtt.min.js': fs.readFileSync(mqttDist),
     'assets/licenses/mqtt.js-LICENSE.txt': fs.readFileSync(path.join(VENDOR, 'mqtt.js-LICENSE.txt')),
-    'favicon.svg': FAVICON
+    'favicon.svg': fs.readFileSync(path.join(SRC, 'favicon.svg')),
+    'og.png': fs.readFileSync(path.join(SRC, 'og.png'))
   };
   for (const f of fs.readdirSync(path.join(ROOT, 'flows')).filter((x) => x.endsWith('.json'))) assets[`downloads/${f}`] = fs.readFileSync(path.join(ROOT, 'flows', f));
 

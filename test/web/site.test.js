@@ -75,6 +75,8 @@ describe('browser edition with the in-page broker', () => {
     assert.deepEqual(await p.page.locator('#tabs a').allTextContents(), ['Control Center', 'Simulation Lab', 'MQTT']);
     assert.match(await p.text('#app-title'), /Industrial Robot Control Center/);
     assert.match(await p.text('#conn-text'), /In-page broker/);
+    assert.match(await p.text('#warn'), /^No warnings$/);
+    assert.equal(await p.page.locator('#warn').getAttribute('data-tone'), 'NORMAL');
   });
 
   it('is self-contained: every request goes to the site itself (no CDN, no web fonts, no trackers)', T, async () => {
@@ -114,7 +116,7 @@ describe('browser edition with the in-page broker', () => {
     assert.equal(await p.page.locator('#tabs a[aria-current="page"]').textContent(), 'Control Center');
   });
 
-  it('critical gas from the Simulation Lab: EMERGENCY HALT, the alert in the specification\'s one-line format, a pop-up; RESET is refused, then recovery', T, async () => {
+  it('critical gas from the Simulation Lab: EMERGENCY HALT, the alert in the specification\'s one-line format and in the warning card; RESET is refused, then recovery', T, async () => {
     await until(async () => (await p.text('.ncc-map .ncc-station[data-current="1"] .ncc-st-name')) === 'Station C', { what: 'robot at Station C', timeout: 60000 });
     await p.page.locator('#tabs a', { hasText: 'Simulation Lab' }).click();
     await p.page.locator('[data-sensor="gas"] button[data-v="75"]').click();
@@ -124,7 +126,9 @@ describe('browser edition with the in-page broker', () => {
     await p.textIs('.ncc-overview [data-ref="safety"]', /Critical/);
     await p.textIs('.ncc-alerts [data-ref="title"]', /Hazardous gas detected/);
     await p.textIs('.ncc-overview [data-ref="alertLine"]', /CRITICAL \| Hazardous gas detected \| Station C \| Gas Level: 75 \| Robot: EMERGENCY HALT/);
-    assert.match(await p.text('.toast'), /Critical alert: gas.*Hazardous gas detected \| Station C/);
+    await p.textIs('#warn', /^Critical Hazardous gas detected at Station C$/);
+    assert.equal(await p.page.locator('#warn').getAttribute('data-tone'), 'CRITICAL');
+    assert.equal(await p.page.locator('.toast, .toasts').count(), 0, 'no pop-up: the alert is shown in the card');
 
     await p.page.locator('button.ncc-btn-go').click();
     await p.textIs('.ncc-result [data-ref="line"]', /GO rejected/);
@@ -138,6 +142,8 @@ describe('browser edition with the in-page broker', () => {
     await p.page.locator('button.ncc-btn-reset').click();
     await p.textIs('.ncc-result [data-ref="line"]', /RESET accepted/);
     await p.textIs('.ncc-overview [data-ref="state"]', /HALTED/);
+    await p.textIs('#warn', /^No warnings$/); // the gas alert is resolved, so the card is green again
+    assert.equal(await p.page.locator('#warn').getAttribute('data-tone'), 'NORMAL');
   });
 
   it('the MQTT page lists the traffic: telemetry, state, the alert and the commands', T, async () => {
@@ -157,10 +163,10 @@ describe('browser edition with the in-page broker', () => {
         reading: '<b>bold</b>', robot_state: '<i>x</i>', message: '<img src=x onerror="window.__xss=3"> hello'
       }), { qos: 1 });
     });
-    await until(async () => /hello/.test(await p.text('.toast')), { what: 'the pop-up' });
-    assert.match(await p.text('.toast'), /<img src=x/, 'the markup is displayed literally');
+    await until(async () => /hello/.test(await p.page.locator('#warn').getAttribute('title')), { what: 'the alert in the warning card' });
+    assert.match(await p.text('#warn'), /<script>window\.__xss=2<\/script> at <img src=x/, 'the markup is displayed literally');
     assert.equal(await p.page.evaluate(() => window.__xss), undefined);
-    assert.equal(await p.page.locator('.toasts img, .ncc-alerts img, .ncc-overview img').count(), 0);
+    assert.equal(await p.page.locator('#warn img, #warn script, .ncc-alerts img, .ncc-overview img').count(), 0);
     assert.equal(await p.page.locator('.ncc-alerts b:text("bold")').count(), 0);
   });
 

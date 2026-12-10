@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Industrial Robot Control Center</title>
-<meta name="description" content="A simulated industrial inspection robot, its safety logic and an operator dashboard, talking over MQTT. The Node-RED flow of a CS1434 Internet of Things project, running in the browser.">
+<meta name="description" content="A simulated inspection robot and its operator dashboard, talking over MQTT.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://iot.khalid-ai.dev/">
+<meta property="og:title" content="Industrial Robot Control Center">
+<meta property="og:description" content="A simulated inspection robot and its operator dashboard, talking over MQTT.">
+<meta property="og:image" content="https://iot.khalid-ai.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0e0e10">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/style.css?v=__V__">
@@ -13,6 +19,9 @@
 <header class="app-bar">
   <h1 id="app-title">Industrial Robot Control Center</h1>
   <nav class="tabs" id="tabs" aria-label="Pages"></nav>
+  <div class="warn" id="warn" data-tone="NORMAL" role="status" aria-live="polite">
+    <i class="ncc-dot"></i> <span class="warn-label" id="warn-label">No warnings</span> <span class="warn-more" id="warn-more"></span> <span class="warn-text" id="warn-text"></span>
+  </div>
   <div class="conn" id="conn" data-state="connecting" role="status" aria-live="polite">
     <i class="conn-dot"></i><span id="conn-text">Starting</span>
   </div>
@@ -52,11 +61,6 @@
   </section>
 </main>
 
-<footer class="site-foot">CS1434 Internet of Things. Node-RED flow:
-  <a href="downloads/smart-industrial-inspection-robot-classic-dashboard.json" download>classic dashboard</a>,
-  <a href="downloads/smart-industrial-inspection-robot-dashboard2.json" download>Dashboard 2.0</a>.
-</footer>
-<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 <noscript><p class="noscript">This page runs the robot simulation in your browser and needs JavaScript.</p></noscript>
 
 <script src="assets/mqtt.min.js?v=__V__"></script>

@@ -131,22 +131,22 @@
     Array.prototype.forEach.call($('#tabs').children, function (a, i) { if (i === idx) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   }
 
-  // operator pop-ups
-  function toast(id, msg) {
-    var u = msg.ui_update || {};
-    var color = u.color || msg.highlight || '#dc3c3d';
-    var secs = Number(u.displayTime || msg.timeout || 8);
-    var box = $('#toasts');
-    var t = el('div', 'toast'); t.style.setProperty('--toast', color);
-    var title = el('b'); title.textContent = msg.topic || 'Notification'; // textContent: alert text may come from any MQTT client
-    var body = el('span'); body.textContent = msg.payload === undefined ? '' : String(msg.payload);
-    var close = el('button', '', { type: 'button', 'aria-label': 'Dismiss' }); close.textContent = '×';
-    var remove = function () { if (t.parentNode) t.parentNode.removeChild(t); };
-    close.addEventListener('click', remove);
-    t.appendChild(title); t.appendChild(body); t.appendChild(close);
-    box.insertBefore(t, box.firstChild);
-    while (box.children.length > 4) box.removeChild(box.lastChild);
-    setTimeout(remove, secs * 1000);
+  // warning card in the top bar, in place of pop-ups: the most serious active alert, or "No warnings" in green.
+  // It reads the same view model as the panels, so it clears when the alert is resolved.
+  var warnShown = '';
+  function showWarnings(alert) {
+    var a = alert.latestActive;
+    var more = a ? alert.activeCount - 1 : 0;
+    var text = a ? (a.title || a.message) + (a.station ? ' at ' + a.station : '') : '';
+    var key = [a ? a.severity : '', text, more, a ? a.message : ''].join('\n');
+    if (key === warnShown) return; // every panel gets the same view, the card only changes when the alerts do
+    warnShown = key;
+    var card = $('#warn');
+    card.setAttribute('data-tone', a ? a.severity : 'NORMAL');
+    card.title = a ? a.message + (more > 0 ? '\n' + more + ' more active' : '') : ''; // textContent and title: alert text may come from any MQTT client
+    $('#warn-label').textContent = a ? (a.severity === 'CRITICAL' ? 'Critical' : 'Warning') : 'No warnings';
+    $('#warn-text').textContent = text;
+    $('#warn-more').textContent = more > 0 ? '+' + more : '';
   }
 
   // connection status, banner and the connection facts on the MQTT page
@@ -267,9 +267,9 @@
         panel: function (id, msg) {
           var p = panels[id];
           if (!p || !p.api.render || !msg || !msg.payload) return;
+          if (msg.payload.alert) showWarnings(msg.payload.alert);
           try { p.api.render(p.root, msg.payload); } catch (e) { console.error('panel render failed', e); }
-        },
-        toast: toast
+        }
       },
       hooks: { onError: function (node, e) { console.error('flow node "' + node.name + '" failed:', e); } }
     });

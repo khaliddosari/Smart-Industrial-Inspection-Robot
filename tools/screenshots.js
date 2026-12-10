@@ -138,7 +138,7 @@ async function web(browser) {
     await page.locator('[data-sensor="gas"] button[data-v="75"]').click();
     await page.locator('#tabs a', { hasText: 'Control Center' }).click();
     await page.waitForSelector('.ncc-overview [data-ref="state"]:has-text("EMERGENCY HALT")', { timeout: 15000 });
-    await sleep(13000);
+    await page.waitForSelector('#warn[data-tone="CRITICAL"]', { timeout: 15000 });
     await page.locator('button.ncc-btn-reset').click();
     await page.waitForSelector('.ncc-result [data-ref="line"]:has-text("RESET rejected")', { timeout: 15000 });
     await sleep(1200);

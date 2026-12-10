@@ -48,7 +48,7 @@ describe('building the site from a clean checkout (what Vercel does on every pus
       assert.ok(!fs.existsSync(path.join(tmp, 'node_modules')) && !fs.existsSync(path.join(tmp, 'web', 'public')), 'the checkout has no node_modules and no built site');
       const out = execFileSync(process.execPath, ['tools/build-web.js'], { cwd: tmp, encoding: 'utf8' });
       assert.match(out, /wrote web\/public/);
-      for (const f of ['index.html', 'assets/app.js', 'assets/engine.js', 'assets/transports.js', 'assets/data.js', 'assets/style.css', 'assets/mqtt.min.js', 'favicon.svg',
+      for (const f of ['index.html', 'assets/app.js', 'assets/engine.js', 'assets/transports.js', 'assets/data.js', 'assets/style.css', 'assets/mqtt.min.js', 'favicon.svg', 'og.png',
         'downloads/smart-industrial-inspection-robot-classic-dashboard.json', 'downloads/smart-industrial-inspection-robot-dashboard2.json']) {
         assert.ok(fs.existsSync(path.join(tmp, 'web', 'public', f)), `${f} is built`);
       }

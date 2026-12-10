@@ -2,6 +2,8 @@
 'use strict';
 /**
  * Draws the two diagrams of the report (architecture and robot states) as SVG and saves them as PNG in docs/figures/.
+ * It also renders the link preview of the browser edition, web/src/og.svg, to web/src/og.png. That PNG is committed
+ * because Vercel builds the site without a browser.
  *
  *   node tools/figures.js
  */
@@ -10,6 +12,7 @@ const path = require('node:path');
 const { findBrowser } = require('./browser');
 
 const OUT = path.join(__dirname, '..', 'docs', 'figures');
+const PREVIEW = path.join(__dirname, '..', 'web', 'src', 'og.svg');
 const INK = '#1f1f23';
 const MUTED = '#6b6b73';
 const LINE = '#b9b9c0';
@@ -80,5 +83,9 @@ function states() {
     await page.locator('#fig').screenshot({ path: path.join(OUT, `${name}.png`) });
     console.log(`docs/figures/${name}.png`);
   }
+  const preview = await (await browser.newContext({ deviceScaleFactor: 1 })).newPage(); // 1200 x 630, the size link previews use
+  await preview.setContent(`<!doctype html><body style="margin:0">${fs.readFileSync(PREVIEW, 'utf8').replace('<svg ', '<svg id="fig" ')}</body>`);
+  await preview.locator('#fig').screenshot({ path: PREVIEW.replace(/\.svg$/, '.png') });
+  console.log('web/src/og.png');
   await browser.close();
 })().catch((e) => { console.error(e); process.exit(1); });
