@@ -63,7 +63,7 @@ function states() {
     ${arrow('M497 88 L588 88')}${label(542, 78, 'arrive')}
     ${arrow('M588 114 L499 114', { grey: true, color: MUTED })}${label(542, 138, 'next')}
     ${arrow('M782 100 L873 100')}${label(828, 90, 'done at D')}
-    ${arrow('M970 68 C970 22 115 22 115 66')}${label(542, 22, 'arrives at Station A (route done, RETURN HOME or low battery)')}
+    ${arrow('M970 68 C970 22 115 22 115 66')}${label(542, 22, 'arrives at Station A after the route, after RETURN HOME or on low battery')}
 
     ${arrow('M365 132 L365 248')}${label(355, 196, 'STOP or obstacle', 'end')}
     ${arrow('M445 248 L445 132', { grey: true, color: MUTED })}${label(457, 196, 'GO', 'start')}

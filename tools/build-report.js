@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * Writes docs/Project-Report.docx. Run `npm run screenshots` and `node tools/figures.js` first so the pictures are current.
+ * Wrote the first versions of docs/Project-Report.docx. Run `npm run screenshots` and `node tools/figures.js` first so the
+ * pictures are current.
  *
- *   node tools/build-report.js
+ *   node tools/build-report.js --force
  *
+ * Since then the report has been edited in Word: wording, font sizes, a cropped figure and a QR code on the cover. This
+ * script does not have those edits, so it only replaces an existing report when --force is given.
  * The report is laid out as fixed pages (a page break before each one) so that it stays under the 15 page limit.
  * Anything only the team can write is highlighted in yellow and starts with GROUP TO COMPLETE.
  */
@@ -21,6 +24,11 @@ const { SystemRig } = require('../test/helpers/system-rig');
 const ROOT = path.resolve(__dirname, '..');
 const SHOTS = path.join(ROOT, 'docs', 'screenshots');
 const FIGS = path.join(ROOT, 'docs', 'figures');
+const OUT = path.join(ROOT, 'docs', 'Project-Report.docx');
+if (fs.existsSync(OUT) && !process.argv.includes('--force')) {
+  console.error('docs/Project-Report.docx has been edited in Word and this script would undo those edits. Add --force to replace it anyway.');
+  process.exit(1);
+}
 
 const TERM = 'First Semester 1448 AH';
 const DUE_DATE = 'December 11, 2026';
@@ -365,7 +373,6 @@ const doc = new Document({
 });
 
 Packer.toBuffer(doc).then((buf) => {
-  const out = path.join(ROOT, 'docs', 'Project-Report.docx');
-  fs.writeFileSync(out, buf);
+  fs.writeFileSync(OUT, buf);
   console.log(`wrote docs/Project-Report.docx (${Math.round(buf.length / 1024)} KB, ${figNo} figures)`);
 });
