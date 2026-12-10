@@ -32,7 +32,7 @@
 <main id="app">
   <section class="view" id="view-mqtt" hidden aria-label="MQTT">
     <div class="grid">
-      <section class="group" data-width="12">
+      <section class="group" data-width="12" id="connection">
         <div class="card-body">
           <h2 class="ncc-title">Connection</h2>
           <p class="lead">The robot and the control center run in this page as two separate MQTT clients. Everything they say to each other, including commands and alerts, goes through the broker.</p>
@@ -41,7 +41,7 @@
         </div>
       </section>
 
-      <section class="group" data-width="12">
+      <section class="group" data-width="12" id="messages">
         <div class="card-body">
           <div class="head">
             <h2 class="ncc-title">Messages</h2>

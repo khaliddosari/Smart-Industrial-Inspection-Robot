@@ -105,18 +105,24 @@ describe('browser edition with the in-page broker', () => {
     await until(async () => /Station [BC]/.test(await p.text('.ncc-map .ncc-station[data-current="1"] .ncc-st-name')), { what: 'robot reaches Station B' });
   });
 
-  it('a wide screen shows the Simulation Lab as the left third of the Control Center tab, a narrower one keeps a tab for each page', T, async () => {
+  it('a wide screen uses its whole width: the Simulation Lab is the left third of the Control Center tab, the MQTT messages fill the screen below the connection; a narrower screen keeps a tab for each page', T, async () => {
     const shown = async () => (await Promise.all(['#view-0', '#view-1', '#view-mqtt'].map((s) => p.page.locator(s).isVisible()))).map(Number).join('');
     const shows = (want, what) => until(async () => (await shown()) === want, { what });
     const current = () => p.page.locator('#tabs a[aria-current="page"]').textContent();
+    const near = (a, b) => Math.abs(a - b) < 2;
     assert.deepEqual(await p.page.locator('#tabs a:visible').allTextContents(), ['Control Center', 'MQTT']);
     assert.equal(await shown(), '110');
     const lab = await p.page.locator('#view-1').boundingBox();
     const cc = await p.page.locator('#view-0').boundingBox();
     assert.ok(lab.x + lab.width < cc.x, 'the Simulation Lab is on the left');
-    assert.ok(Math.abs(cc.width - 2 * lab.width) < 2, `a third and two thirds (${lab.width} and ${cc.width} px)`);
+    assert.ok(near(cc.width, 2 * lab.width), `a third and two thirds (${lab.width} and ${cc.width} px)`);
+    assert.ok(near(lab.x, 24) && near(cc.x + cc.width, 1440 - 24), `the columns fill the width (${lab.x} to ${cc.x + cc.width} px)`);
     await p.page.locator('#tabs a', { hasText: 'MQTT' }).click();
     await shows('001', 'the MQTT page alone');
+    const conn = await p.page.locator('#connection').boundingBox();
+    const msgs = await p.page.locator('#messages').boundingBox();
+    assert.ok(near(conn.width, 1440 - 48) && near(msgs.width, conn.width) && msgs.y > conn.y + conn.height, 'the connection row above the messages, both full width');
+    assert.ok(near(msgs.y + msgs.height, 1700 - 16), `the messages reach the bottom of the screen (${msgs.y + msgs.height} px)`);
     await p.page.evaluate(() => { location.hash = '#!/1'; }); // a link to the Simulation Lab opens the shared tab
     await shows('110', 'the shared tab');
     assert.equal(await current(), 'Control Center');
