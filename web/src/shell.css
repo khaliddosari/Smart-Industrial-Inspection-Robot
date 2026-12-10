@@ -44,8 +44,12 @@ main { flex: 1; width: 100%; max-width: 1256px; margin-inline: auto; padding: 16
    row until its column is 1200px wide, and a long status beside a title is cut, not the title. */
 .wide main { display: flex; flex-direction: column; max-width: 2560px; padding-inline: 24px; }
 .wide .banner { max-width: 2512px; width: calc(100% - 48px); }
-.wide .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px; align-items: start; }
-.wide .split > .view { container-type: inline-size; }
+.wide .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px; }
+.wide .split > .view { container-type: inline-size; display: flex; flex-direction: column; }
+/* the cards line up: both columns end on the same line, and Controls is as tall as Alerts beside it */
+.wide .split > .view > .grid { flex: 1; align-items: stretch; }
+.wide .split .halves { align-items: stretch; }
+.wide .split .halves .col { align-content: stretch; }
 .wide .tab-lab { display: none; }
 .wide .split .ncc-lab-grid { grid-template-columns: minmax(0, 1fr); }
 @container (max-width: 1199px) { .wide .split .ncc-ov-grid { grid-template-columns: 1fr 1fr; gap: 16px 24px; } }

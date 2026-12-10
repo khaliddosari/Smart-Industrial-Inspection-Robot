@@ -117,6 +117,8 @@ describe('browser edition with the in-page broker', () => {
     assert.ok(lab.x + lab.width < cc.x, 'the Simulation Lab is on the left');
     assert.ok(near(cc.width, 2 * lab.width), `a third and two thirds (${lab.width} and ${cc.width} px)`);
     assert.ok(near(lab.x, 24) && near(cc.x + cc.width, 1440 - 24), `the columns fill the width (${lab.x} to ${cc.x + cc.width} px)`);
+    const bottoms = await p.page.evaluate(() => ['simlab', 'ops', 'alerts'].map((k) => Math.round(document.querySelector(`.split .group[data-key="${k}"]`).getBoundingClientRect().bottom)));
+    assert.equal(new Set(bottoms).size, 1, `the lab, Controls and Alerts end on one line (${bottoms.join(', ')})`);
     await p.page.locator('#tabs a', { hasText: 'MQTT' }).click();
     await shows('001', 'the MQTT page alone');
     const conn = await p.page.locator('#connection').boundingBox();
