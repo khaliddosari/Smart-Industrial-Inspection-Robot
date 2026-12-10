@@ -41,19 +41,38 @@ main { flex: 1; width: 100%; max-width: 1256px; margin-inline: auto; padding: 16
 
 /* a wide screen (app.js sets .wide) uses the whole width up to 2560px, with the top bar's side margin. The Simulation Lab is
    the left third of the Control Center tab. In the narrower columns the lab has one card per row, the overview two stats per
-   row until its column is 1200px wide, and a long status beside a title is cut, not the title. */
+   row until its column is 870px wide, and a long status beside a title is cut, not the title. */
 .wide main { display: flex; flex-direction: column; max-width: 2560px; padding-inline: 24px; }
 .wide .banner { max-width: 2512px; width: calc(100% - 48px); }
 .wide .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px; }
 .wide .split > .view { container-type: inline-size; display: flex; flex-direction: column; }
-/* the cards line up: both columns end on the same line, and Controls is as tall as Alerts beside it */
-.wide .split > .view > .grid { flex: 1; align-items: stretch; }
+/* the cards line up: both columns end on the same line (the last row of the shorter one grows), and Controls is as tall as
+   Alerts beside it */
+.wide .split > .view > .grid { display: flex; flex-direction: column; align-items: stretch; flex: 1; }
+.wide .split > .view > .grid > :last-child { flex: 1; }
 .wide .split .halves { align-items: stretch; }
 .wide .split .halves .col { align-content: stretch; }
 .wide .tab-lab { display: none; }
-.wide .split .ncc-lab-grid { grid-template-columns: minmax(0, 1fr); }
-@container (max-width: 1199px) { .wide .split .ncc-ov-grid { grid-template-columns: 1fr 1fr; gap: 16px 24px; } }
+.wide .split .ncc-lab-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@container (max-width: 869px) { .wide .split .ncc-ov-grid { grid-template-columns: 1fr 1fr; gap: 16px 24px; } }
 .wide .split .ncc-title { flex: none; }
+/* denser than the single pages so that the shared tab fits a desktop browser window without scrolling */
+.wide .split .ncc-panel { padding: 16px; }
+.wide .split .ncc-head { margin-bottom: 12px; }
+.wide .split .ncc-ov-alert { height: 32px; margin-top: 12px; }
+.wide .split .ncc-route { height: 92px; }
+.wide .split .ncc-ctl { padding: 16px 16px 0; }
+.wide .split .ncc-res { padding: 0 16px 16px; }
+.wide .split .widget-btn { padding-inline: 16px 8px; }
+.wide .split .widget-btn.ncc-btn-stop, .wide .split .widget-btn.ncc-btn-reset { padding-inline: 8px 16px; }
+.wide .split .ncc-al-title { margin-top: 4px; }
+.wide .split .ncc-al-facts { gap: 8px 16px; height: 80px; margin-top: 8px; }
+.wide .split .ncc-al-hist { margin-top: 12px; padding-top: 12px; }
+.wide .split .ncc-al-list { height: 84px; margin-top: 4px; }
+.wide .split .ncc-al-list li { height: 28px; }
+.wide .split .ncc-lab-help { margin-bottom: 16px; }
+.wide .split .ncc-lab-spacer { height: 0; } /* it only lines the obstacle card up with slider cards beside it */
+.wide .split .ncc-lab-actions { margin-top: 16px; padding-top: 16px; }
 
 /* the MQTT tab on a wide screen: the connection in one row on top, the messages below it down to the bottom of the screen */
 .wide #view-mqtt, .wide #view-mqtt .grid, .wide #messages, .wide #messages .card-body { display: flex; flex-direction: column; align-items: stretch; flex: 1; }

@@ -188,8 +188,6 @@
     var tryBox = $('#try'); tryBox.textContent = '';
     if (isPublic) {
       var cmds = ['mosquitto_sub -h broker.emqx.io -t "' + topicBase + '/#" -v', 'mosquitto_pub -h broker.emqx.io -t "' + topicBase + '/control" -m GO'];
-      var note = el('small'); note.textContent = 'Any MQTT client can watch these topics, and a command published to the control topic is obeyed by the robot in this page.';
-      tryBox.appendChild(note);
       cmds.forEach(function (c) {
         var row = el('div', 'cmd'); var cc = el('code'); cc.textContent = c;
         var b = el('button', 'sbtn', { type: 'button' }); b.textContent = 'Copy';

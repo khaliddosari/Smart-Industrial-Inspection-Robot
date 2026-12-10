@@ -128,7 +128,7 @@ async function web(browser) {
   build();
   const server = await startServer({ port: 0 });
   try {
-    const page = await (await browser.newContext({ viewport: { width: 1440, height: 1100 } })).newPage();
+    const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); // shorter than the page, so the full page shot ends where the cards do
     const broker = args.includes('--loopback') ? 'loopback' : 'public';
     await page.goto(`${server.url}/?broker=${broker}&ns=shot${Math.random().toString(36).slice(2, 7)}`, { waitUntil: 'load' });
     await page.waitForSelector('.ncc-overview [data-ref="linkText"]:has-text("Telemetry live")', { timeout: 30000 });
