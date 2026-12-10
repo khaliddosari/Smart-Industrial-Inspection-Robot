@@ -39,6 +39,14 @@ main { flex: 1; width: 100%; max-width: 1256px; margin-inline: auto; padding: 16
 .group-grid { display: grid; grid-template-columns: repeat(var(--cols, 12), minmax(0, 1fr)); }
 .widget { min-width: 0; grid-column: span var(--span, 12); }
 
+/* a wide screen (app.js sets .wide) shows the Simulation Lab as the left third of the Control Center tab. In the narrower
+   columns the lab has one card per row, the overview two stats per row, and a long status beside a title is cut, not the title. */
+.wide .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+.wide .tab-lab { display: none; }
+.wide .split .ncc-lab-grid { grid-template-columns: minmax(0, 1fr); }
+.wide .split .ncc-ov-grid { grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+.wide .split .ncc-title { flex: none; }
+
 /* operator buttons, two per row */
 .ncc-group-ops .group-grid { row-gap: 16px; }
 .widget-btn { padding-inline: 20px 8px; }

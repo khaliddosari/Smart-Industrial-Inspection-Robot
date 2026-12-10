@@ -134,15 +134,13 @@ async function web(browser) {
     await page.waitForSelector('.ncc-overview [data-ref="linkText"]:has-text("Telemetry live")', { timeout: 30000 });
     await page.locator('button.ncc-btn-go').click();
     await page.waitForFunction(() => document.querySelector('.ncc-map .ncc-station[data-current="1"] .ncc-st-name')?.textContent === 'Station C', null, { timeout: 90000, polling: 250 });
-    await page.locator('#tabs a', { hasText: 'Simulation Lab' }).click();
-    await page.locator('[data-sensor="gas"] button[data-v="75"]').click();
-    await page.locator('#tabs a', { hasText: 'Control Center' }).click();
+    await page.locator('[data-sensor="gas"] button[data-v="75"]').click(); // the Simulation Lab is the left third of the tab
     await page.waitForSelector('.ncc-overview [data-ref="state"]:has-text("EMERGENCY HALT")', { timeout: 15000 });
     await page.waitForSelector('#warn[data-tone="CRITICAL"]', { timeout: 15000 });
     await page.locator('button.ncc-btn-reset').click();
     await page.waitForSelector('.ncc-result [data-ref="line"]:has-text("RESET rejected")', { timeout: 15000 });
     await sleep(1200);
-    await page.screenshot({ path: path.join(OUT, 'web-edition.png') });
+    await page.screenshot({ path: path.join(OUT, 'web-edition.png'), fullPage: true });
     console.log('docs/screenshots/web-edition.png');
   } finally { await server.close(); }
 }

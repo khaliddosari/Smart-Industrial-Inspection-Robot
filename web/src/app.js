@@ -78,6 +78,9 @@
   var main = $('#app');
   var mqttView = $('#view-mqtt');
   var views = [];
+  // a wide screen shows the Simulation Lab and the control center side by side in one tab; a narrower one keeps a tab for each
+  var wide = window.matchMedia('(min-width: 1200px)');
+  var split = el('div', 'split');
 
   function buildGroup(g) {
     var gEl = el('section', 'group ncc-group-' + g.key, { 'data-width': g.width, 'data-key': g.key, 'aria-label': g.name });
@@ -97,6 +100,7 @@
   function buildViews() {
     var ui = DATA.ui;
     $('#app-title').textContent = ui.title;
+    main.insertBefore(split, mqttView);
     ui.pages.slice().sort(function (a, b) { return a.order - b.order; }).forEach(function (page, i) {
       var view = el('section', 'view', { id: 'view-' + i, 'aria-label': page.name });
       var grid = el('div', 'grid');
@@ -116,19 +120,26 @@
       });
       flush();
       view.appendChild(grid);
-      main.insertBefore(view, mqttView);
-      views.push({ el: view, label: page.path === '/control-center' ? 'Control Center' : (page.path === '/simulation-lab' ? 'Simulation Lab' : page.name) });
+      var cc = page.path === '/control-center';
+      var lab = page.path === '/simulation-lab';
+      if (lab) split.insertBefore(view, split.firstChild); // the left column
+      else if (cc) split.appendChild(view);
+      else main.insertBefore(view, mqttView);
+      views.push({ el: view, label: cc ? 'Control Center' : (lab ? 'Simulation Lab' : page.name), cc: cc, lab: lab });
     });
     views.push({ el: mqttView, label: 'MQTT' });
     var tabs = $('#tabs');
-    views.forEach(function (v, i) { var a = el('a', '', { href: '#!/' + i }); a.textContent = v.label; tabs.appendChild(a); });
+    views.forEach(function (v, i) { var a = el('a', v.lab ? 'tab-lab' : '', { href: '#!/' + i }); a.textContent = v.label; tabs.appendChild(a); });
   }
 
   function route() {
     var m = /^#!\/(\d+)$/.exec(location.hash);
     var idx = m && Number(m[1]) < views.length ? Number(m[1]) : 0;
-    views.forEach(function (v, i) { v.el.hidden = i !== idx; });
-    Array.prototype.forEach.call($('#tabs').children, function (a, i) { if (i === idx) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    var both = wide.matches && (views[idx].cc || views[idx].lab); // a link to the Simulation Lab opens the shared tab too
+    document.body.classList.toggle('wide', wide.matches);
+    views.forEach(function (v, i) { v.el.hidden = !(i === idx || (both && (v.cc || v.lab))); });
+    var tab = both ? views.findIndex(function (v) { return v.cc; }) : idx;
+    Array.prototype.forEach.call($('#tabs').children, function (a, i) { if (i === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   }
 
   // warning card in the top bar, in place of pop-ups: the most serious active alert, or "No warnings" in green.
@@ -254,6 +265,7 @@
     wireTrafficControls();
     route();
     window.addEventListener('hashchange', route);
+    wide.addEventListener('change', route);
 
     transport = await chooseTransport();
     transport.onStatus(onTransportStatus);

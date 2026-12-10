@@ -105,22 +105,35 @@ describe('browser edition with the in-page broker', () => {
     await until(async () => /Station [BC]/.test(await p.text('.ncc-map .ncc-station[data-current="1"] .ncc-st-name')), { what: 'robot reaches Station B' });
   });
 
-  it('the pages are reachable by link and by hash', T, async () => {
-    const visible = (n) => until(async () => (await p.page.locator(`#view-${n}`).isVisible()) && !(await p.page.locator(`#view-${(n + 1) % 2}`).isVisible()), { what: `page ${n} to be the only one shown` });
-    await p.page.locator('#tabs a', { hasText: 'Simulation Lab' }).click();
-    await visible(1);
-    await p.page.evaluate(() => { location.hash = '#!/0'; });
-    await visible(0);
+  it('a wide screen shows the Simulation Lab as the left third of the Control Center tab, a narrower one keeps a tab for each page', T, async () => {
+    const shown = async () => (await Promise.all(['#view-0', '#view-1', '#view-mqtt'].map((s) => p.page.locator(s).isVisible()))).map(Number).join('');
+    const shows = (want, what) => until(async () => (await shown()) === want, { what });
+    const current = () => p.page.locator('#tabs a[aria-current="page"]').textContent();
+    assert.deepEqual(await p.page.locator('#tabs a:visible').allTextContents(), ['Control Center', 'MQTT']);
+    assert.equal(await shown(), '110');
+    const lab = await p.page.locator('#view-1').boundingBox();
+    const cc = await p.page.locator('#view-0').boundingBox();
+    assert.ok(lab.x + lab.width < cc.x, 'the Simulation Lab is on the left');
+    assert.ok(Math.abs(cc.width - 2 * lab.width) < 2, `a third and two thirds (${lab.width} and ${cc.width} px)`);
+    await p.page.locator('#tabs a', { hasText: 'MQTT' }).click();
+    await shows('001', 'the MQTT page alone');
+    await p.page.evaluate(() => { location.hash = '#!/1'; }); // a link to the Simulation Lab opens the shared tab
+    await shows('110', 'the shared tab');
+    assert.equal(await current(), 'Control Center');
+
+    await p.page.setViewportSize({ width: 1024, height: 1700 });
+    await shows('010', 'the Simulation Lab alone');
+    assert.deepEqual(await p.page.locator('#tabs a:visible').allTextContents(), ['Control Center', 'Simulation Lab', 'MQTT']);
+    assert.equal(await current(), 'Simulation Lab');
     await p.page.locator('#tabs a', { hasText: 'Control Center' }).click();
-    await visible(0);
-    assert.equal(await p.page.locator('#tabs a[aria-current="page"]').textContent(), 'Control Center');
+    await shows('100', 'the control center alone');
+    await p.page.setViewportSize({ width: 1440, height: 1700 });
+    await shows('110', 'the shared tab again');
   });
 
   it('critical gas from the Simulation Lab: EMERGENCY HALT, the alert in the specification\'s one-line format and in the warning card; RESET is refused, then recovery', T, async () => {
     await until(async () => (await p.text('.ncc-map .ncc-station[data-current="1"] .ncc-st-name')) === 'Station C', { what: 'robot at Station C', timeout: 60000 });
-    await p.page.locator('#tabs a', { hasText: 'Simulation Lab' }).click();
     await p.page.locator('[data-sensor="gas"] button[data-v="75"]').click();
-    await p.page.locator('#tabs a', { hasText: 'Control Center' }).click();
 
     await p.textIs('.ncc-overview [data-ref="state"]', /EMERGENCY HALT/);
     await p.textIs('.ncc-overview [data-ref="safety"]', /Critical/);
@@ -136,9 +149,7 @@ describe('browser edition with the in-page broker', () => {
     await p.textIs('.ncc-result [data-ref="line"]', /RESET rejected/);
     assert.match(await p.text('.ncc-overview [data-ref="state"]'), /EMERGENCY HALT/);
 
-    await p.page.locator('#tabs a', { hasText: 'Simulation Lab' }).click();
     await p.page.locator('[data-sensor="gas"] button[data-v="20"]').click();
-    await p.page.locator('#tabs a', { hasText: 'Control Center' }).click();
     await p.page.locator('button.ncc-btn-reset').click();
     await p.textIs('.ncc-result [data-ref="line"]', /RESET accepted/);
     await p.textIs('.ncc-overview [data-ref="state"]', /HALTED/);
@@ -174,13 +185,16 @@ describe('browser edition with the in-page broker', () => {
 });
 
 describe('browser edition on a phone-sized screen', () => {
-  it('has no horizontal scrolling at 360 px; the buttons stay usable', T, async () => {
+  it('keeps a tab for each page and has no horizontal scrolling at 360 px; the buttons stay usable', T, async () => {
     const m = await openPage(`?broker=loopback&speed=${SPEED}&ns=phone`, { viewport: { width: 360, height: 800 } });
     try {
       await m.textIs('.ncc-overview [data-ref="linkText"]', /Telemetry live/, { timeout: 30000 });
-      for (const hash of ['#!/0', '#!/1', '#!/2']) {
+      assert.deepEqual(await m.page.locator('#tabs a:visible').allTextContents(), ['Control Center', 'Simulation Lab', 'MQTT']);
+      for (const [hash, view] of [['#!/0', '#view-0'], ['#!/1', '#view-1'], ['#!/2', '#view-mqtt']]) {
         await m.page.evaluate((h) => { location.hash = h; }, hash);
         await sleep(300);
+        assert.ok(await m.page.locator(view).isVisible(), `${hash} shows ${view}`);
+        assert.equal(await m.page.locator('.view:visible').count(), 1, `${hash} shows one page`);
         const over = await m.page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         assert.ok(over <= 1, `${hash} is ${over}px wider than the screen`);
       }
@@ -234,12 +248,10 @@ describe('browser edition over a real MQTT broker (WebSocket)', () => {
   });
 
   it('alerts published by the control center travel through the broker (and back to its own subscription)', T, async () => {
-    await p.page.evaluate(() => { location.hash = '#!/1'; });
     await p.page.locator('[data-sensor="temperature"] button[data-v="70"]').click();
     await until(() => heard.some((m) => m.topic.endsWith('/alerts') && /CRITICAL/.test(m.payload)), { what: 'a CRITICAL alert on the broker' });
     const alert = JSON.parse(heard.find((m) => m.topic.endsWith('/alerts') && /CRITICAL/.test(m.payload)).payload);
     assert.equal(alert.type, 'TEMPERATURE');
-    await p.page.evaluate(() => { location.hash = '#!/0'; });
     await p.textIs('.ncc-overview [data-ref="alertLine"]', /CRITICAL \| Critical temperature detected/);
   });
 
