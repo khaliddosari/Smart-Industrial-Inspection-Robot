@@ -1,12 +1,29 @@
 # Smart Industrial Inspection Robot
 
-Term project for CS1434 Internet of Things. A simulated robot drives through four inspection stations, reads temperature, gas, obstacles and battery, and reports to a control center over MQTT. The control center shows a dashboard, raises alerts and sends GO, STOP, RETURN HOME and RESET back to the robot. It is all one Node-RED flow.
+A simulated inspection robot drives through four stations, reads temperature, gas, obstacles and battery, and reports to a control center over MQTT. The control center shows a live dashboard, raises alerts and sends GO, STOP, RETURN HOME and RESET back to the robot. The whole system is one Node-RED flow.
 
-![The dashboard during an emergency halt](docs/screenshots/emergency.png)
+It also runs in the browser, with nothing to install: <https://iot.khalid-ai.dev>
 
-The same flow also runs in the browser at <https://iot.khalid-ai.dev>, with nothing to install.
+![The control center while the robot inspects Station B](docs/screenshots/web-normal.png)
 
-## Run it
+## Try it
+
+Open the demo, or run it yourself (below), and press GO. Then use the Simulation Lab to push the robot into trouble:
+
+1. Set gas to **Critical 75**. The robot goes to EMERGENCY HALT at the station it was at, an alert is raised and the warning card turns red.
+2. Press GO or RESET. Both are rejected while the gas is still 70 or more.
+3. Set gas to **Normal 20**, press RESET, then GO. The robot carries on along the route.
+4. Try **Obstacle ahead**, or set the battery to **Return 18**. The robot stops, or drives back to Station A and charges, and ignores GO until it is safe.
+
+![Emergency halt: GO and RESET are rejected while the gas is critical](docs/screenshots/web-emergency.png)
+
+The MQTT tab lists every message between the robot and the control center, with commands you can copy to talk to the robot from your own MQTT client.
+
+![The MQTT tab showing alerts and commands](docs/screenshots/web-mqtt.png)
+
+[docs/DEMO.md](docs/DEMO.md) has a longer walkthrough and shows where each rule sits in the flow.
+
+## Run it with Node-RED
 
 You need Node.js 22.9 or newer.
 
@@ -32,10 +49,6 @@ npm start -- --suffix team7     use another topic suffix
 
 The broker is public, so every topic ends in a suffix: `industrial/robot01_gc753/telemetry` and so on. To use your own, run `npm run build -- --suffix myteam` and import the new file, or find and replace `gc753` in the JSON.
 
-## Try it
-
-[docs/DEMO.md](docs/DEMO.md) has the steps for the live demo and where to find each part in the flow. The short version: press GO, then use the Simulation Lab page to set gas to 75 and watch the emergency halt, the alert and the rejected commands.
-
 ## How it works
 
 The flow has two tabs that only talk through MQTT.
@@ -43,7 +56,18 @@ The flow has two tabs that only talk through MQTT.
 * **Robot and environment** simulates the sensors and battery, applies the safety rules and moves the robot along A, B, C, D and back. It publishes `telemetry` and `state`, and listens on `control`.
 * **Control center** reads `telemetry`, `state` and `alerts`, turns readings into alerts, builds the dashboard and publishes the operator's commands on `control`.
 
-When rules conflict, the robot follows this order: emergency halt, low battery return, obstacle, operator commands. The details are in the report in `docs/Project-Report.docx`.
+When rules conflict, the robot follows this order: emergency halt, low battery return, obstacle, operator commands.
+
+## Browser edition
+
+Node-RED needs a server, so `web/` contains a small Node-RED compatible runtime that runs the same flow inside the page. The robot and the control center are still two separate MQTT clients, talking through `broker.emqx.io` over WebSocket, and each visit gets its own topic suffix.
+
+```
+npm run build:web     builds web/public
+npm run start:web     serves it at http://localhost:8080
+```
+
+The site is deployed on Vercel. The project is connected to this repository, so every push to `main` redeploys it.
 
 ## Tests
 
@@ -61,18 +85,7 @@ flows/     the generated flow files
 test/      unit, integration, UI and browser tests
 tools/     start script, local broker, screenshots, report generator
 web/       the browser edition
-docs/      report, screenshots, demo notes
+docs/      design report, screenshots, demo walkthrough
 ```
 
-`npm run build` regenerates `flows/` from `src/`. `npm run screenshots` takes new screenshots from the running system.
-
-## Browser edition
-
-Node-RED needs a server, so `web/` contains a small Node-RED compatible runtime that runs the same flow inside the page. The robot and the control center are still two separate MQTT clients, talking through `broker.emqx.io` over WebSocket, and each visit gets its own topic suffix.
-
-```
-npm run build:web     builds web/public
-npm run start:web     serves it at http://localhost:8080
-```
-
-The site is deployed on Vercel. The project is connected to this repository, so every push to `main` redeploys it.
+`npm run build` regenerates `flows/` from `src/`. `npm run screenshots` takes new screenshots of the Node-RED dashboard and editor.
